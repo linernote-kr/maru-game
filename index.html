@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4a63b5">
+<title>마루와 말도둑</title>
+<link rel="stylesheet" href="fonts/galmuri.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="마루와 말도둑">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow">
+<style>
+/* VOICE: 4학년 루호와 아빠가 같이 보는 레트로 동화 RPG. 다정하고 장난스럽게.
+   IDEA: 옛날 롤플레잉 게임 화면 — 도트 장면 위에 종이 대화창, 깜빡이는 ▼.
+   PICTURE: 장면마다 도트 배경과 루호·마루·등장인물. 말하는 쪽이 통통 튄다.
+   COLOUR and TYPE: 블루벨 바탕, 종이색 창, 잉크 테두리, 코랄 버튼, 노랑 형광펜. 갈무리11 하나.
+   LAYOUT: 480px 세로 기둥 하나. 위는 장면, 아래는 대화와 문제. 문제 땐 장면이 납작해진다. */
+:root{color-scheme:light;--ink:#2a2238;--paper:#fff8ec;--paper2:#f3ead8;--bg:#4a63b5;--bg2:#3d539c;--coral:#ff6f59;--sun:#ffd447;--mint:#bff0d4;--pink:#ffd9d3;--mute:#6b6280}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#2a2238}
+body{font:17px/1.6 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;touch-action:manipulation;-webkit-text-size-adjust:100%;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg) radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.6px) 0 0/14px 14px}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:52px;color:#fff}
+.top h1{flex:1;margin:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{min-height:40px;padding:0 12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 3px 0 var(--ink);font-size:14px;white-space:nowrap;cursor:pointer}
+.tb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.view{flex:1;display:flex;flex-direction:column}
+.pad{padding:14px 12px 28px;display:flex;flex-direction:column;gap:20px}
+.box{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:6px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px #e4d6bb,4px 4px 0 rgba(20,14,40,.45);padding:16px 16px 14px}
+.box h2{margin:0 0 6px;font-size:18px;font-weight:700}
+.tag{position:absolute;top:-15px;left:12px;background:var(--coral);color:#fff;border:3px solid var(--ink);border-radius:5px;padding:1px 10px;font-size:14px;font-weight:700}
+.btn{display:block;width:100%;min-height:52px;padding:10px 14px;border:3px solid var(--ink);border-radius:8px;background:#fff;box-shadow:0 4px 0 var(--ink);text-align:left;font-size:17px;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--coral);color:#fff;text-align:center;font-weight:700}
+.btn.soft{background:var(--paper);text-align:center}
+.btn:disabled{cursor:default}
+.btn:focus-visible,.tb:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+mark{background:linear-gradient(transparent 50%,var(--sun) 50%);color:inherit;padding:0 1px;font-weight:700}
+.muted{color:var(--mute);font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(20,14,40,.62);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20;animation:fade .2s}
+.ov .box{width:min(420px,100%);max-height:88dvh;overflow:auto}
+@keyframes fade{from{opacity:0}}
+.spr{display:block;line-height:0}
+.spr svg{width:100%;height:auto;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 12px;border:3px solid var(--ink);border-radius:999px;background:#fff;font-size:16px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sun)}
+</style>
+</head>
+<body>
+<div id="app"><div class="top"><h1>마루와 말도둑</h1></div><div class="view"><div class="pad"><div class="box">불러오는 중…</div></div></div></div>
+
+<style>
+/* 장면 */
+.scene{position:relative;aspect-ratio:16/10;container-type:inline-size;overflow:hidden;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);transition:aspect-ratio .35s;flex:none}
+.scene.flat{aspect-ratio:16/6.2}
+.scene .sky,.scene .gnd,.scene .lay{position:absolute;left:0;right:0}
+.scene .sky{inset:0}
+.scene .gnd{bottom:0;height:30%;border-top:1.2cqw solid rgba(0,0,0,.16)}
+.scene .p{position:absolute}
+.scene .stars{position:absolute;left:0;top:0;width:2px;height:2px;background:#fff;opacity:.85}
+.cast{position:absolute;inset:0;pointer-events:none}
+.cast .p{bottom:9%;transition:left .3s,right .3s}
+.cast .th{filter:drop-shadow(0 0 .9cqw rgba(255,236,170,.55))}
+.cast .spk{animation:hop .5s steps(2,jump-none) infinite}
+@keyframes hop{0%{transform:translateY(0)}100%{transform:translateY(-1.2cqw)}}
+.lt{position:absolute;color:#fff7c2;font-size:3.6cqw;font-weight:700;text-shadow:0 0 1.5cqw #ffd447;animation:flt 3.2s ease-in-out infinite alternate}
+@keyframes flt{from{transform:translateY(0)}to{transform:translateY(-3cqw)}}
+.home .lt{animation:fly 4s linear infinite}
+@keyframes fly{from{transform:translate(0,0);opacity:0}15%{opacity:1}to{transform:translate(-40cqw,-30cqw);opacity:0}}
+.cliffL,.cliffR{position:absolute;bottom:0;height:32%;background:#7a5848;border-top:1.4cqw solid #5e8f45}
+.cliffL{left:0;width:36%}.cliffR{right:0;width:36%}
+.deep{position:absolute;bottom:0;left:36%;right:36%;height:14%;background:#4a3030}
+.brg{position:absolute;left:34%;right:34%;bottom:27%;height:3.2cqw;display:flex;gap:.8cqw;padding:0 .4cqw;border-top:.6cqw solid #5a3b26}
+.brg i{flex:1;background:#b07a4a;border:.4cqw solid #5a3b26}
+.brg i.gone{visibility:hidden}
+.wall{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5cqw,rgba(0,0,0,.18) 5cqw 5.6cqw),linear-gradient(#33285a,#4a3b7a)}
+.win{position:absolute;left:38%;top:10%;width:24%;height:48%;background:linear-gradient(#1b1440,#3b2b6e);border:1.4cqw solid #241a45;border-radius:12cqw 12cqw 0 0}
+.moon{position:absolute;right:20%;top:18%;width:5cqw;height:5cqw;background:#ffe9a0;border-radius:50%}
+/* 대화창 */
+.panel{flex:1;padding:22px 12px 20px;display:flex;flex-direction:column;gap:12px}
+.dlg{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dlg .txt{margin:0;font-size:18px;line-height:1.7;min-height:5.1em;white-space:pre-wrap}
+.dlg.nar{background:var(--paper2)}
+.dlg.nar .txt{color:#4b405c}
+.nx{position:absolute;right:14px;bottom:8px;width:0;height:0;border:8px solid transparent;border-top:10px solid var(--coral);border-bottom:0;animation:blink .8s steps(2,jump-none) infinite;visibility:hidden}
+.done .nx{visibility:visible}
+@keyframes blink{50%{opacity:0}}
+.tapnote{text-align:center;color:#dfe4ff;font-size:13px}
+/* 문제 */
+.ctx{margin:0 0 10px;font-size:16px;line-height:1.7;color:#4b405c;background:#fff;border:2px dashed #cbbd9f;border-radius:6px;padding:8px 10px}
+.ask{margin:0;font-size:17px;font-weight:700;line-height:1.55}
+.blank{display:inline-block;min-width:4.2em;border-bottom:3px solid var(--coral);text-align:center;color:var(--coral);font-weight:700}
+.blank.fill{color:var(--ink);background:var(--sun);border-color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt.no{background:var(--pink);animation:shake .3s;opacity:.75}
+.opt.yes{background:var(--mint)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hint{display:flex;gap:10px;align-items:flex-start;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6}
+.hint .spr{width:44px;flex:none}
+.hint p{margin:0}
+.yay{font-size:17px;font-weight:700;color:#1f7a4d;text-align:center;margin:0}
+/* 획득 카드 */
+.get{text-align:center}
+.get .lbl{display:inline-block;background:var(--sun);border:3px solid var(--ink);border-radius:5px;padding:2px 10px;font-size:14px;font-weight:700}
+.get .w{font-size:40px;font-weight:700;line-height:1.15;margin:14px 0 8px}
+.get .def{font-size:18px;line-height:1.6;margin:0 0 10px}
+.get .ex{font-size:15px;color:var(--mute);margin:0 0 16px;line-height:1.6}
+.get .stars3{display:flex;justify-content:center;gap:4px;margin-top:6px}
+</style>
+
+<style>
+/* 처음 화면, 지도, 도감 */
+.logo{margin:-36px 14px 0;position:relative;z-index:2;text-align:center}
+.logo h2{font-size:clamp(30px,9vw,42px);line-height:1.05;margin:2px 0 6px;letter-spacing:-.5px}
+.logo p{margin:0;color:var(--mute);font-size:15px}
+.menu{display:flex;flex-direction:column;gap:14px}
+.menu .btn{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu .btn.go{justify-content:center}
+.badge{background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 9px;font-size:14px;min-width:28px;text-align:center}
+.foot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.cats .btn{text-align:center;padding:12px 8px}
+.cats .spr{width:72px;margin:0 auto 6px}
+.stat{display:flex;gap:10px;color:#fff;font-size:15px;justify-content:center;flex-wrap:wrap}
+.stat b{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 12px;font-weight:400}
+.path{display:flex;flex-direction:column;gap:0}
+.node{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px}
+.node .ic{width:64px;height:64px;border:3px solid var(--ink);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;padding:4px;overflow:hidden}
+.node .ic .spr{width:48px}
+.node small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.node strong{display:block;font-size:18px;line-height:1.35}
+.node .st{font-size:13px;text-align:right;white-space:nowrap}
+.node.open{background:#fff2d6;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 var(--ink),0 0 0 5px rgba(255,212,71,.6)}}
+.node.wait,.node.lock{background:#e6e1ee;color:#6b6280}
+.node.wait .ic,.node.lock .ic{filter:grayscale(.85) brightness(1.1)}
+.link{width:6px;height:22px;margin-left:41px;background:repeating-linear-gradient(var(--paper) 0 6px,transparent 6px 11px)}
+.stars{display:inline-flex;gap:2px}
+.stars .spr{width:20px}
+.dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{min-height:84px;padding:10px 6px;border:3px solid var(--ink);border-radius:8px;background:#fff;box-shadow:0 4px 0 var(--ink);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;font-size:17px;font-weight:700;line-height:1.25}
+.card small{font-weight:400;font-size:12px;color:var(--mute)}
+.card.no{background:#ded8e8;color:#9a90ad;box-shadow:0 4px 0 #8d84a3;border-color:#8d84a3;cursor:default}
+.card.mine::after{content:"내 문장";align-self:center;font-size:11px;font-weight:400;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:0 6px}
+.mis{display:flex;flex-direction:column;gap:10px}
+.press{position:relative;overflow:hidden;text-align:center;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.press span{position:relative;z-index:1}
+.press::before{content:"";position:absolute;inset:0;width:calc(var(--p,0)*100%);background:var(--sun)}
+.stamp{display:inline-block;transform:rotate(-8deg);border:3px solid #d9412f;color:#d9412f;border-radius:8px;padding:4px 12px;font-weight:700;font-size:16px;background:rgba(255,255,255,.6)}
+.inp{width:100%;min-height:52px;padding:10px 12px;border:3px solid var(--ink);border-radius:8px;background:#fff;font-size:17px}
+textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
+.lst{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.lst li{border-bottom:2px dashed #e1d4b8;padding-bottom:8px;font-size:15px;line-height:1.55}
+.lst li:last-child{border:0}
+.ok{color:#1f7a4d}.ng{color:#c2402f}
+.big3{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}
+.big3 .spr{width:48px}
+.big3 .on{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}}
+</style>
+
+<style>
+/* 2판에서 더한 것: 새 장면, 훈련장, 하루 제한 버튼 */
+.fire{animation:flick .45s steps(2,jump-none) infinite}
+@keyframes flick{50%{transform:scaleX(-1)}}
+.glow{position:absolute;left:30%;bottom:4%;width:40%;height:40%;background:radial-gradient(closest-side,rgba(255,190,90,.45),transparent)}
+.water{position:absolute;left:0;right:0;bottom:0;height:19cqw;background:linear-gradient(#7fd0ef,#3d94c7)}
+.water::before{content:"";position:absolute;inset:3cqw 0 auto;height:.6cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 6cqw,transparent 6cqw 14cqw)}
+.dock{position:absolute;left:0;width:46%;bottom:11cqw;height:3cqw;background:repeating-linear-gradient(90deg,#b07a4a 0 5cqw,#8a5a3b 5cqw 5.5cqw);border-top:.6cqw solid #6b4428}
+.dock::after{content:"";position:absolute;left:6%;right:6%;top:3cqw;height:8cqw;background:repeating-linear-gradient(90deg,#6b4428 0 1.6cqw,transparent 1.6cqw 14cqw)}
+.refl{opacity:.38;transform:scaleY(-1)}
+.rock{position:absolute;top:0;bottom:0;width:24%;background:#a0623f}
+.rock.l{left:0;clip-path:polygon(0 0,62% 0,100% 28%,78% 52%,100% 78%,86% 100%,0 100%)}
+.rock.r{right:0;clip-path:polygon(38% 0,100% 0,100% 100%,14% 100%,0 76%,22% 50%,0 26%)}
+.stat.dark{color:var(--ink)}.stat.dark b{background:#fff;border-color:#e1d4b8}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg .btn{text-align:center;padding:8px 6px;font-size:15px}
+.seg .btn[aria-pressed=true]{background:var(--sun)}
+.score{font-size:48px;font-weight:700;text-align:center;margin:4px 0}
+.prog{display:flex;justify-content:space-between;color:#fff;font-size:15px;padding:0 4px}
+</style>
+<script>
+{
+/* ---------------- 도트 그림 ---------------- */
+const SP = {
+cat:["..o........o....",".ofo......ofo...",".ofpoooooopfo...","offffdffdffffo..","offffffffffffo..","offggffffggffo..","offgeffffgeffo..","ofwwwwppwwwwfo..","fowwwwoowwwwof..",".owwwwwwwwwwo.ff","owwwwwwwwwwwwoff","ofwwwwwwwwwwfoff","offwwwwwwwwffodf","ofdfwwwwwwfdfoff","ofwwfdffdfwwfo..",".oooooooooooo..."],
+girl:[".....oooooo.....","....ohhhshho....","...ohhhhshhho...","..ohhhsssshhho..","..ohhsssssshho..","..ohhsesseshho..","..ohhsesseshho..","..ohhcsssschho..","..ohhssmmsshho..","..ohhhsssshhho..","..ohhhhsshhhho..","...oowwwwwwoo...",".oppwwwwwwwwppo.",".opppqppqppqppo.","..sopqppqppqos..","..opqppqppqppo..","..oooooooooooo..","....oss..sso....","....onn..nno....","....ooo..ooo...."],
+adult:[".....oooooo.....","....occcccco....","....occcccco....","...oohhhhhhoo...","...ohssssssho...","...ossessesso...","...osssssssso...","...osssoossso...","....osssssso....","...oottssttoo...","..otttaaaattto..",".ottttaaaatttto.",".ottaaaaaaaatto.",".ostaaaaaaaatso.","..ooaaaaaaaaoo..","...obaaaaaabo...","...obbbbbbbbo...","...obbo..obbo...","...onno..onno...","...oooo..oooo..."],
+thief:["......oooo......",".....occcco.....","....occcccco....","...occkkkkcco...","...ockykkykco...","...ockkkkkkco...","..occkkkkkkcco..","..occckkkkccco..",".occcccccccccco.",".occcccccccccco.","occcccccccccccco","occcccccccccccco","occcccccccccccco","occcccccccccccco",".occcccccccccco.",".occo.occo.occo.","..oo...oo...oo.."],
+owl:["..o.........o...","..oo.......oo...","..obooooooobo...","..obbbbbbbbbo...",".obwwwbbbwwwbo..",".obwewbybwewbo..",".obwwwbybwwwbo..",".obbbbbbbbbbbo..",".oblllllllllbo..",".oblvlvlvlvlbo..",".oblllllllllbo..",".oblvlvlvlvlbo..","..oblllllllbo...","...obbbbbbbo....","nnnnnyynyynnnnnn","mmmmmmmmmmmmmmmm"],
+squirrel:["..........oooo..",".........otttto.","........ottddtto","........otdttdto","........ottttdto","..oo.....otttto.",".obbo....ottdto.","obbbbo...otttto.","obebbbo..ottto..","obbbbbbo.otto...",".oolbbbbootto...","..olllbbbbto....","..ollbbbbbo.....","..oollbbbbo.....","..obboobbo......","..ooo..ooo......"],
+carp:[".....ooooo......","...oorrwwrroo.oo","..orerwwwrrrrorr",".orrrrrwwrrrrrro",".owrrrrrrrrrorro","..orrwwrrrrro.oo","...oowwrrroo....",".....ooooo......"],
+golem:["....oooooooo....","...osssssssso...","..ossssssssssо..","..osyyssssyyso..","..ossssssssssо..","..ossSSSSSSsso..","...osssssssso...",".oooSssssssSooo.","osssSmssssmSssso","osssssSssSssssso","osssmsssssssmsso","osssossssssossso","osssossmsssossso","oooooSsssssSoooo","....osssssso....","....osso.osso...","...ossso.ossso..","...ooooo.ooooo.."],
+house:["......oooo......",".....orrrro.....","....orrrrrro....","...orrrrrrrro...","..orrrrrrrrrro..",".orrrrrrrrrrrro.","oooooooooooooooo",".owwwwwwwwwwwwo.",".owggwwwwwwggwo.",".owggwwddwwggwo.",".owwwwwddwwwwwo.",".owwwwwddwwwwwo.",".owwwwwddwwwwwo.",".oooooooooooooo."],
+tree:[".....oooooo.....","...oolllllloo...","..ollllllLllo...",".olllLllllllLlo.",".ollllllllLlllo.","olllLllllllllLlo","ollllllLlllllllo","olLllllllllLlllo",".ollllLlllllllo.",".oLlllllllLlllo.","..ollllllllllo..","...oooottoooo...","......otto......","......otto......","......otto......",".....oottoo....."],
+tower:[".....oo.....","....orro....","...orrrro...","..orrrrrro..",".orrrrrrrro.","oooooooooooo",".ossSsssSsso",".osssyysssso",".osssyysssso",".ossssssSsso",".oSsssssssso",".osssssyysso",".osssssyysso",".ossSssssSso",".ossssssssso",".osyysssssso",".osyysssssso",".ossssSsssso",".osssssssSso",".ossssssssso",".ossoddossso",".ossoddossso","oooooooooooo"],
+stall:["oooooooooooooooo","orrwwrrwwrrwwrro","orrwwrrwwrrwwrro",".o............o.",".o............o.",".o............o.",".o..pp.pp.pp..o.",".obbbbbbbbbbbbo.",".obbbbbbbbbbbbo.",".obbbbbbbbbbbbo.",".oooooooooooooo.",".o............o.",".oo..........oo."],
+scale:[".......oo.......","......omMo......","ommmmmmmmmmmmmmo",".o............o.",".o............o.","omMmo......omMmo",".ooo..omMo..ooo.","......omMo......","......omMo......","......omMo......","....oommMMoo....","...ommmmMMMMo...","...oooooooooo..."],
+fire:[".....y......","....yy...y..","...yry..yy..","...yrryyry..","..yrrwrrry..","..yrwwwrry..","..yrrwwrryy.","...yrrrryy..","nbnnbnnbnnbn",".nnbnnbnnbn."],
+flower:["...o....","..oco...",".occco..","occdcco.",".occco..","..oco...","...g....","..gg.g..","...gg...","..gggg.."],
+cloud:[".....wwww.......","...wwwwwwww.....",".wwwwwwwwwwwww..","wwwwwwwwwwwwwwww",".bbbbbbbbbbbbbb."],
+star:["....o....","...oyo...","...oyo...","oooyyyooo",".oyyyyyo.","..oyyyo..",".oyyoyyo.",".oyo.oyo.",".oo...oo."]
+};
+for (const k in SP) SP[k] = SP[k].map(r => r.replace(/[^.a-zA-Z]/g, "o"));
+const O = "#2a2238";
+const PAL = {
+  maru:{o:"#8a5a3c",f:"#f2c99b",d:"#dfa36c",w:"#fffaf3",g:"#e08a2e",e:"#3a2418",p:"#f4a0b4"},
+  girl:{o:O,h:"#221c26",s:"#ffdcc4",e:O,c:"#ffb0b0",m:"#d9707f",w:"#fde4ec",p:"#f5b2c4",q:"#c98a72",n:"#7a4a3a"},
+  thief:{o:"#120d1e",c:"#6d5aa3",k:"#241a3d",y:"#ffe14d"},
+  owl:{o:O,b:"#8b5e3c",l:"#ecd3ac",v:"#c9a77c",w:"#fff8ec",e:O,y:"#f2b33d",n:"#6b4a2f",m:"#4f3520"},
+  squirrel:{o:O,b:"#c47a3d",t:"#c47a3d",d:"#8e5124",l:"#f6dcb4",e:O},
+  carp:{o:"#7a2e1a",r:"#ff6a3d",w:"#fff3e6",e:O},
+  golem:{o:"#2f2a36",s:"#9b98a6",S:"#77738a",y:"#7ff0ff",m:"#6fae5a"},
+  baker:{o:O,c:"#ffffff",h:"#5a3a22",s:"#f6cfaa",e:O,t:"#e9dcc7",a:"#ffffff",b:"#6b5a4a",n:O},
+  apple:{o:O,c:"#3a2a1e",h:"#3a2a1e",s:"#f3c9a2",e:O,t:"#d8423a",a:"#f6c28b",b:"#4b4b5c",n:O},
+  fish:{o:O,c:"#2f5d8a",h:"#2a2238",s:"#e8bd94",e:O,t:"#3e7cb1",a:"#d7e6ee",b:"#394050",n:O},
+  grandma:{o:O,c:"#d9d4cb",h:"#d9d4cb",s:"#f3cfae",e:O,t:"#8a6db3",a:"#f4d3df",b:"#5d4f6e",n:O},
+  house:{o:O,r:"#d65a48",w:"#f6e6c8",g:"#9fd8f0",d:"#8a5a3b"},
+  house2:{o:O,r:"#4f7fc9",w:"#fbeed6",g:"#ffe9a0",d:"#7a4a30"},
+  tree:{o:O,l:"#5cb85c",L:"#3e8e45",t:"#8a5a3b"},
+  dtree:{o:"#173826",l:"#2f7a4e",L:"#225c3a",t:"#5b3d2a"},
+  tower:{o:"#1b1430",s:"#8d86a8",S:"#6c6589",y:"#ffd447",r:"#4a3d78",d:"#1b1430"},
+  stall:{o:O,r:"#e0533f",w:"#fff8ec",b:"#a8703f",p:"#e0533f"},
+  stall2:{o:O,r:"#3f8fd6",w:"#fff8ec",b:"#a8703f",p:"#ffd447"},
+  scale:{o:O,m:"#d8b24f",M:"#a98429"},
+  fire:{y:"#ffd447",r:"#ff7a3d",w:"#fff3b0",n:"#8a5a3b",b:"#5a3b26"},
+  flower:{o:"#2a6f8a",c:"#8fe9ff",d:"#ffffff",g:"#5fae5a"},
+  cloud:{w:"#ffffff",b:"#d6eeff"},
+  star:{o:O,y:"#ffd447"},
+  star0:{o:"#8d84a3",y:"#d8d2e3"}
+};
+
+/* ---------------- 등장인물 ---------------- */
+const WHO = {
+  ruho:{name:"루호", s:"girl", k:.95},
+  maru:{name:"마루", s:"cat", k:.8},
+  baker:{name:"빵집 아저씨", s:"adult", k:.95},
+  owl:{name:"부엉이 할아버지", s:"owl", k:1.05, pos:"right:4%;bottom:40%"},
+  squirrel:{name:"다람쥐", s:"squirrel", k:.72},
+  apple:{name:"사과 장수", s:"adult", k:.95},
+  fish:{name:"생선 장수", s:"adult", k:.95},
+  grandma:{name:"시장 할머니", s:"adult", k:.9},
+  carp:{name:"잉어 할멈", s:"carp", k:.9, pos:"right:8%;bottom:2.5cqw"},
+  golem:{name:"돌 지킴이", s:"golem", k:1.15},
+  thief:{name:"말도둑", s:"thief", k:1}
+};
+
+/* ---------------- 단어 50개 ---------------- */
+const WORDS = [
+ {id:"hurry", w:"허둥지둥", ep:1, stem:"허둥", def:"너무 급해서 정신없이 서두르는 모양", ex:"빵집 아저씨가 [[허둥지둥]] 뛰어다니고 있었다."},
+ {id:"fluster", w:"당황하다", ep:1, stem:"당황", def:"놀라거나 급해서 어떻게 해야 할지 모르다", ex:"뜻밖의 일에 아저씨는 어쩔 줄 몰라 [[당황했다]]."},
+ {id:"clue", w:"단서", ep:1, stem:"단서", def:"문제를 풀거나 범인을 찾는 데 도움이 되는 작은 실마리", ex:"이 깃털은 말도둑을 찾을 수 있는 중요한 [[단서]]야."},
+ {id:"hesitate", w:"망설이다", ep:1, stem:"망설", def:"할까 말까 마음을 정하지 못하다", ex:"갈까, 말까. 루호는 한참을 [[망설였다]]."},
+ {id:"courage", w:"용기", ep:1, stem:"용기", def:"무서워도 씩씩하게 해 보려는 굳센 마음", ex:"무서운데도 한 발짝 내디딘 마음, 그게 바로 [[용기]]야."},
+ {id:"lush", w:"무성하다", ep:2, stem:"무성", def:"풀이나 나무가 자라서 빽빽하게 우거져 있다", ex:"숲에는 나뭇잎과 덩굴이 빽빽하게 [[무성했다]]."},
+ {id:"quiet", w:"고요하다", ep:2, stem:"고요", def:"아무 소리도 들리지 않고 조용하다", ex:"숲은 아무 소리 없이 [[고요했다]]."},
+ {id:"observe", w:"관찰하다", ep:2, stem:"관찰", def:"어떤 것을 주의 깊게 자세히 살펴보다", ex:"루호는 쪼그려 앉아 길을 꼼꼼하게 [[관찰했다]]."},
+ {id:"guess", w:"짐작하다", ep:2, stem:"짐작", def:"확실하지는 않지만 이럴 거라고 어림잡아 생각하다", ex:"말도둑이 왼쪽으로 갔다고 [[짐작]]할 수 있겠어!"},
+ {id:"reason", w:"근거", ep:2, stem:"근거", def:"내 생각이 맞다고 말할 수 있는 까닭이나 증거", ex:"네 생각이 맞다는 [[근거]]부터 말해 보거라."},
+ {id:"fact", w:"사실", ep:3, stem:"사실", def:"실제로 있었거나 지금 있어서 확인할 수 있는 일", ex:"“오른쪽 길에는 다리가 있다”는 누구나 확인할 수 있는 [[사실]]이다."},
+ {id:"opinion", w:"의견", ep:3, stem:"의견", def:"어떤 것에 대해 가지는 자기 생각", ex:"“오른쪽 길은 무서워 보인다”는 사람마다 다를 수 있는 [[의견]]이다."},
+ {id:"claim", w:"주장", ep:3, stem:"주장", def:"내 생각이 옳다고 힘주어 내세우는 것", ex:"“왼쪽 길로 가야 해!” 이게 내 [[주장]]이야."},
+ {id:"persuade", w:"설득하다", ep:3, stem:"설득", def:"까닭을 들어 잘 말해서 상대가 내 생각을 따르게 하다", ex:"루호는 근거를 들어 다람쥐를 [[설득했다]]."},
+ {id:"far", w:"아득하다", ep:3, stem:"아득", def:"너무 멀어서 끝이 흐릿하게 보이다", ex:"탑은 너무 멀어서 [[아득하게]] 보일 뿐이었다."},
+ {id:"danger", w:"위태롭다", ep:4, stem:"위태", def:"곧 무너지거나 다칠 것처럼 아슬아슬하게 위험하다", ex:"다리는 금방이라도 끊어질 것처럼 [[위태로워]] 보였다."},
+ {id:"careful", w:"신중하다", ep:4, stem:"신중", def:"실수하지 않으려고 아주 조심스럽게 생각하고 행동하다", ex:"위태로운 다리를 건널 때는 [[신중하게]] 움직여야 해."},
+ {id:"predict", w:"예상하다", ep:4, stem:"예상", def:"앞으로 일어날 일을 미리 짐작해 생각하다", ex:"루호는 6분쯤 걸릴 거라고 [[예상했다]]."},
+ {id:"together", w:"협력", ep:4, stem:"협력", def:"여럿이 힘을 합쳐 서로 돕는 것", ex:"다람쥐와 루호와 마루가 [[협력]]해서 다리를 고쳤다."},
+ {id:"rely", w:"의지하다", ep:4, stem:"의지", def:"다른 사람에게 마음이나 몸을 기대어 도움을 받다", ex:"서로에게 [[의지하며]] 한 걸음씩 다리를 건넜다."},
+ {id:"unfair", w:"억울하다", ep:5, stem:"억울", def:"잘못하지 않았는데 혼나거나 손해를 봐서 속상하고 답답하다", ex:"생선 장수 아저씨는 도둑으로 몰려서 [[억울]]했다."},
+ {id:"misread", w:"오해", ep:5, stem:"오해", def:"어떤 일이나 사람을 사실과 다르게 잘못 아는 것", ex:"생선 장수가 사과를 가져갔다는 건 [[오해]]였다."},
+ {id:"fair", w:"공정하다", ep:5, stem:"공정", def:"어느 한쪽 편을 들지 않고 모두에게 똑같이 올바르다", ex:"누구 편도 들지 않는 [[공정한]] 저울."},
+ {id:"share", w:"분배", ep:5, stem:"분배", def:"여러 사람에게 몫을 나누어 주는 것", ex:"빵을 두 개씩 똑같이 나눈 공정한 [[분배]]."},
+ {id:"yield", w:"양보하다", ep:5, stem:"양보", def:"내가 가질 수 있는 것을 남에게 먼저 내어 주다", ex:"생선 장수는 마지막 크림빵을 [[양보했다]]."},
+ {id:"whine", w:"투정", ep:6, stem:"투정", def:"마음에 들지 않아 떼를 쓰며 조르거나 불평하는 것", ex:"루호는 다리가 아프다며 계속 [[투정]]을 부렸다."},
+ {id:"hurt", w:"서운하다", ep:6, stem:"서운", def:"마음을 몰라주거나 기대와 달라서 섭섭하다", ex:"마루는 루호가 마음을 몰라준 것 같아 [[서운했다]]."},
+ {id:"regret", w:"후회하다", ep:6, stem:"후회", def:"이미 한 일을 두고 ‘그러지 말걸’ 하고 뉘우치다", ex:"루호는 자기가 한 말을 [[후회했다]]."},
+ {id:"care", w:"배려", ep:6, stem:"배려", def:"다른 사람의 입장을 생각해서 마음을 써 주는 것", ex:"마루에게 담요를 깔아 준 것은 [[배려]]였다."},
+ {id:"resolve", w:"다짐하다", ep:6, stem:"다짐", def:"앞으로 이렇게 하겠다고 마음을 굳게 먹다", ex:"루호는 모닥불을 보며 굳게 [[다짐했다]]."},
+ {id:"calm", w:"잔잔하다", ep:7, stem:"잔잔", def:"바람이나 물결이 일지 않고 조용하다", ex:"물결도 일지 않는 [[잔잔한]] 호수였다."},
+ {id:"compare", w:"비교하다", ep:7, stem:"비교", def:"둘 이상을 나란히 놓고 같은 점과 다른 점을 살펴보다", ex:"루호는 두 마루를 번갈아 보며 [[비교했다]]."},
+ {id:"common", w:"공통점", ep:7, stem:"공통", def:"둘 이상에 똑같이 있는 점", ex:"크림색 털은 두 마루의 [[공통점]]이다."},
+ {id:"differ", w:"차이점", ep:7, stem:"차이", def:"서로 같지 않고 다른 점", ex:"귀가 위에 있느냐 아래에 있느냐는 두 마루의 [[차이점]]이다."},
+ {id:"tellapart", w:"구별하다", ep:7, stem:"구별", def:"차이를 보고 서로 다른 것을 가려내다", ex:"루호는 진짜 돌과 가짜 돌을 [[구별했다]]."},
+ {id:"mistake", w:"실수", ep:8, stem:"실수", def:"조심하지 않아서 잘못하는 것", ex:"수정 꽃을 부러뜨린 것은 루호의 [[실수]]였다."},
+ {id:"honest", w:"정직하다", ep:8, stem:"정직", def:"거짓이나 숨김 없이 바르고 곧다", ex:"루호는 숨기지 않고 [[정직하게]] 말했다."},
+ {id:"duty", w:"책임", ep:8, stem:"책임", def:"내가 맡거나 한 일을 끝까지 맡아서 해내는 것", ex:"루호는 부러진 꽃에 대한 [[책임]]을 지기로 했다."},
+ {id:"admit", w:"인정하다", ep:8, stem:"인정", def:"어떤 일이 옳거나 그렇다고 받아들이다", ex:"루호는 자기 실수를 [[인정했다]]."},
+ {id:"forgive", w:"용서하다", ep:8, stem:"용서", def:"잘못을 꾸짖거나 벌주지 않고 너그럽게 덮어 주다", ex:"지킴이는 루호의 잘못을 [[용서해]] 주었다."},
+ {id:"grand", w:"웅장하다", ep:9, stem:"웅장", def:"아주 크고 멋져서 우러러보게 되다", ex:"탑은 구름을 뚫을 만큼 크고 [[웅장했다]]."},
+ {id:"nervous", w:"조마조마하다", ep:9, stem:"조마조마", def:"일이 잘못될까 봐 걱정돼서 마음을 졸이다", ex:"루호는 실패할까 봐 마음이 [[조마조마했다]]."},
+ {id:"composed", w:"침착하다", ep:9, stem:"침착", def:"급한 일에도 들뜨지 않고 마음이 차분하다", ex:"숨을 고르자 루호는 [[침착해졌다]]."},
+ {id:"recall", w:"되새기다", ep:9, stem:"되새", def:"지난 일이나 배운 것을 다시 떠올려 곰곰이 생각하다", ex:"루호는 모은 주문들을 하나씩 [[되새겼다]]."},
+ {id:"grit", w:"끈기", ep:9, stem:"끈기", def:"쉽게 포기하지 않고 끝까지 버티는 힘", ex:"포기하지 않는 루호의 [[끈기]]가 문을 열었다."},
+ {id:"cause", w:"원인", ep:10, stem:"원인", def:"어떤 일이 일어나게 만든 까닭", ex:"외로움이 이 모든 일의 [[원인]]이었어."},
+ {id:"solve", w:"해결하다", ep:10, stem:"해결", def:"얽힌 문제나 일을 잘 풀어서 끝내다", ex:"루호와 마루는 말도둑의 문제를 [[해결했다]]."},
+ {id:"result", w:"결과", ep:10, stem:"결과", def:"어떤 일 때문에 마지막에 생긴 일", ex:"말을 돌려준 [[결과]], 마을 사람들은 다시 말을 할 수 있게 되었다."},
+ {id:"respect", w:"존중하다", ep:10, stem:"존중", def:"다른 사람을 귀하게 여기고 그 생각을 소중히 대하다", ex:"빵집 아저씨는 말도둑의 생각을 [[존중했다]]."},
+ {id:"proud", w:"뿌듯하다", ep:10, stem:"뿌듯", def:"내가 해낸 일 때문에 마음이 꽉 차게 기쁘다", ex:"끝까지 해낸 루호는 마음이 [[뿌듯했다]]."}
+];
+const WD = Object.fromEntries(WORDS.map(w => [w.id, w]));
+const TOTAL = WORDS.length;
+
+/* ---------------- 이야기 10편 ----------------
+   ["sc", 장면, [등장]] 장면 바꾸기 · ["c", [등장]] 등장인물만 바꾸기 · ["n", 글] 해설
+   ["말하는 이", 글] 대사 · ["q", 문제] · ["rv", 개수] 복습 · ["boss", 개수] 탑의 문
+   문제 t: m 뜻 추리, f 빈칸, u 바르게 쓴 문장. o의 첫째가 정답, 나머지는 [보기, 마루의 힌트]. */
+const EPS = [null,
+{ title:"말이 사라진 마을", icon:["house","house","#bfe6ff"],
+  mission:"오늘 저녁, ‘허둥지둥’이나 ‘당황하다’를 넣어서 오늘 있었던 일을 아빠한테 말해 주기",
+  steps:[
+  ["sc","village",["ruho","maru"]],
+  ["n","토요일 아침. 루호는 이상한 소리에 눈을 떴다."],
+  ["maru","루호야! 일어나! 큰일 났어!"],
+  ["ruho","……마루? 너 방금 말한 거야?"],
+  ["maru","그게 지금 중요한 게 아니야! 창밖 좀 봐!"],
+  ["c",["ruho","maru","baker"]],
+  ["n","창밖에서 빵집 아저씨가 [[허둥지둥]] 뛰어다니고 있었다. 빵을 떨어뜨리고, 줍다가 또 떨어뜨리고, 모자는 거꾸로 쓰고 있었다."],
+  ["q",{w:"hurry", t:"m", who:"maru",
+    ctx:"빵집 아저씨가 [[허둥지둥]] 뛰어다니고 있었다. 빵을 떨어뜨리고, 줍다가 또 떨어뜨리고, 모자는 거꾸로 쓰고 있었다.",
+    ask:"아저씨 모습을 잘 봐. ‘허둥지둥’은 무슨 뜻일까?",
+    o:[["너무 급해서 정신없이 서두르는 모양"],
+       ["아주 느긋하고 편안하게 움직이는 모양","빵을 떨어뜨리고, 모자도 거꾸로 썼대. 느긋한 사람이 그럴까?"],
+       ["신이 나서 춤추듯 걷는 모양","아저씨가 신나 보여? 빵을 계속 떨어뜨리고 있는데…"]]}],
+  ["baker","그… 그… 아이고! 그거! 동그랗고 말랑말랑한 그거 사세요!"],
+  ["ruho","빵이요?"],
+  ["baker","그래, 그거! 아침부터 그 말이 도무지 생각이 안 나!"],
+  ["n","손님이 “빵 주세요” 해도 아저씨는 무슨 말인지 몰라 눈만 끔뻑였다. 생각지도 못한 일에 아저씨는 어쩔 줄 몰라 [[당황했다]]."],
+  ["q",{w:"fluster", t:"m", who:"maru",
+    ctx:"생각지도 못한 일에 아저씨는 어쩔 줄 몰라 [[당황했다]].",
+    ask:"‘당황하다’는 무슨 뜻일까?",
+    o:[["놀라거나 급해서 어떻게 해야 할지 모르다"],
+       ["미리 다 알고 있어서 여유롭다","아저씨는 이런 일이 생길 줄 전혀 몰랐어. 여유로워 보였을까?"],
+       ["배가 불러서 기분이 좋다","배부른 이야기는 없었어. ‘어쩔 줄 몰라’ 했다고 했지?"]]}],
+  ["maru","말도둑 짓이야. 어젯밤에 마을의 말을 몽땅 훔쳐 갔어."],
+  ["maru","말을 도둑맞은 사람들은 하고 싶은 말을 못 해. 그러니까 다들 답답해서 허둥대는 거야."],
+  ["n","그때, 빵집 앞에 떨어진 반짝이는 검은 깃털 하나가 눈에 들어왔다."],
+  ["maru","이 깃털, 말도둑 망토에서 떨어진 거야! 이걸 잘 살펴보면 말도둑이 간 곳을 알아낼 수 있을지도 몰라."],
+  ["q",{w:"clue", t:"f", who:"maru",
+    ctx:"이 깃털은 말도둑을 찾을 수 있는 중요한 [ ? ] 중 하나야.",
+    ask:"빈칸에 들어갈 주문은 뭘까?",
+    o:[["단서"],
+       ["간식","깃털을 먹을 수는 없잖아! 범인을 찾는 데 도움을 주는 걸 뭐라고 할까?"],
+       ["장난감","마루가 지금 놀자는 게 아니야. 범인을 찾게 도와주는 작은 실마리를 뭐라고 하지?"]]}],
+  ["maru","봐, 깃털 끝이 마을 밖 숲 쪽을 가리키고 있어. 루호야, 같이 가자!"],
+  ["c",["ruho","maru"]],
+  ["n","루호는 대문 앞에서 멈춰 섰다. 숲은 한 번도 가 본 적 없는 곳이었다. 무서운 일이 생길지도 몰랐다. 갈까, 말까. 루호는 한참을 [[망설였다]]."],
+  ["q",{w:"hesitate", t:"u", who:"maru",
+    ctx:"갈까, 말까. 루호는 한참을 [[망설였다]].",
+    ask:"앗, 말도둑이 가짜 문장을 섞어 놨어! ‘망설이다’를 바르게 쓴 문장은?",
+    o:[["친구한테 사과할까 말까 망설이다가 결국 먼저 말을 걸었다."],
+       ["배가 너무 고파서 밥을 망설이게 먹었다.","‘망설이다’는 먹는 모습을 말하는 말이 아니야. 대문 앞에 선 루호 마음이 어땠지?"],
+       ["우리 집 고양이는 털이 아주 망설이다.","털이 어떤지 말할 때 쓰는 말이 아니야. 할까 말까 마음을 못 정할 때 쓰는 말이지!"]]}],
+  ["maru","무서우면 같이 가면 되지. 나 이래 봬도 밤눈이 엄청 밝거든."],
+  ["n","루호는 숨을 크게 들이쉬었다. 무서운 마음은 그대로였지만, 그래도 한 발짝 앞으로 내디뎠다."],
+  ["maru","무서운데도 한 발짝 내디딘 마음, 그게 바로 [[용기]]야."],
+  ["q",{w:"courage", t:"u", who:"maru",
+    ctx:"무서운데도 한 발짝 내디딘 마음, 그게 바로 [[용기]]야.",
+    ask:"‘용기’를 바르게 쓴 문장은?",
+    o:[["떨렸지만 용기를 내서 발표를 끝까지 했다."],
+       ["무서워서 용기 있게 이불 속에 숨었다.","숨어 버리면 용기를 낸 게 아니잖아. 무서워도 해 보는 게 용기야!"],
+       ["용기가 너무 짜서 물을 벌컥벌컥 마셨다.","‘용기’는 맛이 아니야! 무서운데도 해 보는 마음이라고 했지?"]]}],
+  ["ruho","……좋아. 아빠한테 쪽지 남기고 가자!"],
+  ["n","루호는 아빠에게 쪽지를 남기고, 마루와 함께 숲으로 출발했다."],
+  ["maru","오늘 찾은 주문 다섯 개, 잊으면 안 돼. 말도둑을 이기려면 주문이 필요하거든!"]
+]},
+{ title:"속삭이는 숲", icon:["tree","dtree","#4e8d63"],
+  mission:"집 안의 물건 하나를 1분 동안 관찰하고, 새로 발견한 점 세 가지를 아빠한테 말해 주기",
+  steps:[
+  ["sc","forest",["ruho","maru"]],
+  ["maru","숲에 들어가기 전에! 어제 찾은 주문, 아직 기억나?"],
+  ["rv",2],
+  ["maru","좋아, 주문이 아직 살아 있어!"],
+  ["n","숲에 들어서자 나뭇잎과 덩굴이 빽빽하게 [[무성했다]]. 하늘이 거의 보이지 않을 만큼 나무가 우거져 있었다."],
+  ["q",{w:"lush", t:"m", who:"maru",
+    ctx:"나뭇잎과 덩굴이 빽빽하게 [[무성했다]]. 하늘이 거의 보이지 않을 만큼 나무가 우거져 있었다.",
+    ask:"‘무성하다’는 무슨 뜻일까?",
+    o:[["풀이나 나무가 자라서 빽빽하게 우거져 있다"],
+       ["나무가 하나도 없이 텅 비어 있다","하늘이 안 보일 만큼 나무가 많다고 했어. 텅 비어 있을까?"],
+       ["나뭇잎이 모두 빨갛게 물들어 있다","색깔 이야기는 없었어. 빽빽하게 우거졌다고 했지?"]]}],
+  ["n","그런데 이상했다. 새소리도, 바람 소리도 들리지 않았다. 숲은 아무 소리 없이 [[고요했다]]."],
+  ["q",{w:"quiet", t:"f", who:"maru",
+    ctx:"새소리도 바람 소리도 들리지 않았다. 숲은 아무 소리 없이 [ ? ].",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["고요했다"],
+       ["시끄러웠다","아무 소리도 안 들린다고 했잖아! 소리 없이 조용한 걸 뭐라고 할까?"],
+       ["북적였다","북적이는 건 사람이나 동물이 많을 때야. 아무 소리 없이 조용한 건?"]]}],
+  ["maru","쉿… 말도둑이 숲의 소리까지 훔쳐 갔나 봐."],
+  ["n","조금 더 걷자 길이 두 갈래로 나뉘었다. 왼쪽은 질척한 진흙길, 오른쪽은 마른 돌길이었다."],
+  ["maru","이런, 깃털이 바람에 날아가 버렸어! 어느 쪽으로 가야 하지?"],
+  ["maru","루호야, 서두르지 말고 땅이랑 나무를 자세히 들여다봐. 작은 것도 놓치지 말고."],
+  ["n","루호는 쪼그려 앉아 길을 꼼꼼하게 [[관찰했다]]. 왼쪽 진흙에는 커다란 발자국이 찍혀 있었고, 나뭇가지에는 검은 실이 걸려 있었다."],
+  ["q",{w:"observe", t:"u", who:"maru",
+    ctx:"루호는 쪼그려 앉아 길을 꼼꼼하게 [[관찰했다]].",
+    ask:"‘관찰하다’를 바르게 쓴 문장은?",
+    o:[["돋보기로 개미가 먹이를 나르는 모습을 관찰했다."],
+       ["눈을 꼭 감고 하늘을 관찰했다.","눈을 감으면 볼 수가 없잖아! ‘관찰하다’는 자세히 살펴보는 거야."],
+       ["배가 고파서 떡볶이를 관찰해 먹었다.","‘관찰하다’는 먹는 말이 아니야. 루호가 길을 어떻게 살폈는지 떠올려 봐!"]]}],
+  ["maru","직접 본 건 아니지만… 말도둑이 왼쪽으로 갔다고 [[짐작]]할 수 있겠어!"],
+  ["q",{w:"guess", t:"m", who:"maru",
+    ctx:"직접 본 건 아니지만… 말도둑이 왼쪽으로 갔다고 [[짐작]]할 수 있겠어!",
+    ask:"마루는 말도둑을 직접 보지 못했어. ‘짐작하다’는 무슨 뜻일까?",
+    o:[["확실하지는 않지만 이럴 거라고 어림잡아 생각하다"],
+       ["눈으로 직접 보고 확실하게 알다","마루는 말도둑을 직접 보지 못했다고 했어. 그럼 확실하게 아는 걸까?"],
+       ["아무 생각 없이 그냥 하나를 고르다","마루는 발자국이랑 실을 보고 생각했어. 아무 생각 없이 고른 게 아니야!"]]}],
+  ["sc","owl",["ruho","maru","owl"]],
+  ["n","왼쪽 길 끝, 커다란 나뭇가지 위에서 부엉이 할아버지가 루호를 내려다보았다."],
+  ["owl","부엉. 이 숲을 지나가려면 내 물음에 답해야 한단다."],
+  ["owl","너는 말도둑이 이쪽으로 왔다고 하는구나. 그런데 왜 그렇게 생각하느냐?"],
+  ["q",{w:"reason", t:"f", who:"owl",
+    ctx:"그냥 그렇다고만 하면 못 믿지. 네 생각이 맞다는 [ ? ]부터 말해 보거라.",
+    ask:"할아버지가 듣고 싶은 건 뭘까? 빈칸에 들어갈 주문은?",
+    o:[["근거"],
+       ["걱정","할아버지는 루호가 걱정하는 걸 듣고 싶은 게 아니야. 내 생각이 맞다는 까닭, 증거를 뭐라고 할까?"],
+       ["거짓말","거짓말을 해 보라고 할 리가! 내 생각이 맞다는 증거를 뭐라고 할까?"]]}],
+  ["ruho","진흙에 커다란 발자국이 있었고요, 나뭇가지에 말도둑 망토랑 똑같은 검은 실이 걸려 있었어요!"],
+  ["owl","부엉! 훌륭한 근거로구나. 좋다, 지나가거라."],
+  ["maru","(속닥속닥) 루호야, 내 생각을 말할 때 근거를 같이 대면, 말에 힘이 엄청 세져."],
+  ["maru","오늘은 여기서 쉬자. 내일은 부엉이 할아버지가 숲을 나가는 길을 알려 준대!"]
+]},
+{ title:"부엉이의 토론장", icon:["owl","owl","#2e6a4c"],
+  mission:"아빠를 설득해 보기! 내 주장 하나와 근거 두 개를 말해서 아빠가 고개를 끄덕이면 성공",
+  steps:[
+  ["sc","owl",["ruho","maru","owl"]],
+  ["maru","출발 전에 주문 점검! 지난번 주문들, 기억나?"],
+  ["rv",2],
+  ["maru","좋아, 준비 완료!"],
+  ["c",["ruho","maru","squirrel"]],
+  ["n","숲 출구 앞에서 다람쥐 두 마리가 시끄럽게 다투고 있었다."],
+  ["squirrel","찍찍! 형은 오른쪽 길이 맞대. 근데 나는 왼쪽 길이 맞다고 생각해!"],
+  ["squirrel","오른쪽 길은 너무 무서워 보이잖아! 왼쪽이 분명히 더 좋은 길이야!"],
+  ["c",["ruho","maru","owl"]],
+  ["owl","부엉. 둘 다 진정하거라. 잘 들어 보면, 정말 있는 일과 그냥 생각한 것이 섞여 있단다."],
+  ["owl","“오른쪽 길에는 다리가 하나 있다.” 이건 누구나 가서 확인할 수 있는 일이지. 이런 걸 [[사실]]이라고 한다."],
+  ["q",{w:"fact", t:"m", who:"owl",
+    ctx:"“오른쪽 길에는 다리가 하나 있다.” 누구나 가서 확인할 수 있는 이런 일을 [[사실]]이라고 한다.",
+    ask:"‘사실’은 무슨 뜻일까?",
+    o:[["실제로 있었거나 지금 있어서 확인할 수 있는 일"],
+       ["내 마음대로 상상해서 지어낸 이야기","할아버지가 ‘누구나 가서 확인할 수 있다’고 했지? 지어낸 이야기는 확인할 수 없어."],
+       ["사람마다 다르게 느끼는 생각","사람마다 다른 생각은 곧 나올 다른 주문이야! 누구나 확인할 수 있는 건?"]]}],
+  ["owl","하지만 “오른쪽 길은 무서워 보인다”는 사람마다 다르게 느낄 수 있지. 어떤 것에 대한 자기 생각, 그걸 [[의견]]이라고 한단다."],
+  ["q",{w:"opinion", t:"u", who:"owl",
+    ctx:"어떤 것에 대해 사람마다 다를 수 있는 자기 생각을 [[의견]]이라고 한다.",
+    ask:"부엉. 다음 중 ‘의견’인 문장은 무엇이냐?",
+    o:[["떡볶이는 세상에서 제일 맛있는 음식이다."],
+       ["우리 학교 운동장에는 나무가 세 그루 있다.","나무가 몇 그루인지는 세어 보면 확인할 수 있지? 그건 사실이야!"],
+       ["고양이는 다리가 네 개다.","고양이 다리는 누구나 세어서 확인할 수 있어. 그건 사실이야! 사람마다 다르게 생각할 수 있는 문장을 찾아 봐."]]}],
+  ["c",["ruho","maru","squirrel"]],
+  ["squirrel","그래도 나는 왼쪽 길로 가자고 할 거야! 왼쪽이 맞아! 이게 내 [[주장]]이야!"],
+  ["q",{w:"claim", t:"f", who:"squirrel",
+    ctx:"나는 왼쪽 길로 가야 한다고 생각해! 왼쪽이 맞아! 이게 내 [ ? ]이야!",
+    ask:"다람쥐처럼 내 생각이 옳다고 힘주어 내세우는 것. 빈칸에 들어갈 주문은?",
+    o:[["주장"],
+       ["간식","다람쥐가 도토리 얘기를 하는 게 아니야! 내 생각이 옳다고 힘주어 내세우는 걸 뭐라고 할까?"],
+       ["걱정","걱정을 말한 게 아니라, 왼쪽이 맞다고 내세웠지? 그걸 뭐라고 할까?"]]}],
+  ["c",["ruho","maru","owl"]],
+  ["owl","그런데 주장만 크게 외친다고 남이 따라 주지는 않는단다. 근거를 들어서 상대가 고개를 끄덕이게 해야지."],
+  ["ruho","그럼 제가 해 볼게요! 오른쪽 길에는 골짜기를 건너는 다리가 있어요. 왼쪽 길은 낭떠러지에서 끝나고요. 그러니까 오른쪽으로 가야 해요!"],
+  ["c",["ruho","maru","squirrel"]],
+  ["squirrel","……듣고 보니 그러네. 좋아, 오른쪽으로 가자!"],
+  ["c",["ruho","maru","owl"]],
+  ["owl","부엉! 근거를 들어서 다람쥐의 마음을 바꾸었구나. 그게 바로 [[설득]]이란다."],
+  ["q",{w:"persuade", t:"m", who:"owl",
+    ctx:"루호는 근거를 들어 다람쥐의 마음을 바꾸었다. 이렇게 하는 것을 [[설득]]이라고 한다.",
+    ask:"‘설득하다’는 무슨 뜻일까?",
+    o:[["까닭을 들어 잘 말해서 상대가 내 생각을 따르게 하다"],
+       ["상대가 따를 때까지 큰 소리로 화를 내다","루호는 화를 내지 않았어. 다리가 있다는 까닭을 차분히 말했지?"],
+       ["상대 말을 아무 생각 없이 그대로 따르다","그건 반대야! 루호가 다람쥐 마음을 바꿨잖아."]]}],
+  ["sc","cliff",["ruho","maru"]],
+  ["n","숲을 빠져나오자, 하늘 끝에 바늘처럼 가느다란 탑이 보였다. 너무 멀어서 흐릿하게, [[아득하게]] 보일 뿐이었다."],
+  ["q",{w:"far", t:"u", who:"maru",
+    ctx:"너무 멀어서 흐릿하게, [[아득하게]] 보일 뿐이었다.",
+    ask:"‘아득하다’를 바르게 쓴 문장은?",
+    o:[["산꼭대기에서 내려다보니 우리 마을이 아득하게 보였다."],
+       ["떡볶이가 너무 아득해서 물을 벌컥벌컥 마셨다.","‘아득하다’는 맛을 말하는 말이 아니야. 탑이 어떻게 보였는지 떠올려 봐!"],
+       ["숙제를 아득하게 빨리 끝내서 기분이 좋았다.","빠르다는 뜻이 아니야. 너무 멀어서 흐릿하게 보일 때 쓰는 말이야."]]}],
+  ["maru","아득해 보여도 괜찮아. 한 걸음씩 가면 언젠가는 도착하니까."],
+  ["maru","내일은 저 골짜기를 건너야 해. 다람쥐들이 다리 앞에서 기다린대!"]
+]},
+{ title:"흔들다리", icon:["squirrel","squirrel","#ffc79a"],
+  mission:"가족이랑 협력해서 한 가지 일 해 보기 (예: 같이 상 차리기, 같이 빨래 개기)",
+  steps:[
+  ["sc","bridge0",["ruho","maru"]],
+  ["n","골짜기 앞에는 낡은 흔들다리 하나가 걸려 있었다."],
+  ["maru","건너기 전에 주문 점검!"],
+  ["rv",2],
+  ["maru","좋아, 준비 완료!"],
+  ["n","발판은 군데군데 빠져 있고, 밧줄은 너덜너덜했다. 바람이 불 때마다 다리가 삐걱삐걱 흔들렸다. 금방이라도 끊어질 것처럼 [[위태로워]] 보였다."],
+  ["q",{w:"danger", t:"m", who:"maru",
+    ctx:"발판은 군데군데 빠져 있고, 밧줄은 너덜너덜했다. 금방이라도 끊어질 것처럼 [[위태로워]] 보였다.",
+    ask:"‘위태롭다’는 무슨 뜻일까?",
+    o:[["곧 무너지거나 다칠 것처럼 아슬아슬하게 위험하다"],
+       ["튼튼하고 안전해서 마음이 놓이다","발판이 빠지고 밧줄은 너덜너덜하대. 안전해 보일까?"],
+       ["알록달록 색깔이 예쁘다","다리 색깔 이야기는 하나도 없었어. 금방이라도 끊어질 것 같다고 했지?"]]}],
+  ["maru","이런 다리를 뛰어서 건너면 큰일 나."],
+  ["maru","발판을 밟기 전에 튼튼한지 하나하나 살펴보고, 밧줄을 꼭 잡고, 천천히 가야 해."],
+  ["q",{w:"careful", t:"f", who:"maru",
+    ctx:"위태로운 다리를 건널 때는 서두르지 말고 [ ? ] 움직여야 해.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["신중하게"],
+       ["허둥지둥","허둥지둥 서두르다가는 발을 헛디딜 거야! 아주 조심스럽게 생각하고 움직이는 걸 뭐라고 할까?"],
+       ["시끄럽게","소리를 내지 말라는 얘기가 아니야. 조심, 또 조심하는 걸 뭐라고 할까?"]]}],
+  ["n","그런데 다리 한가운데에 발판 세 개가 통째로 사라져 있었다."],
+  ["c",["ruho","maru","squirrel"]],
+  ["squirrel","찍찍! 기다리고 있었어! 우리가 나뭇가지를 물어 와서 발판을 새로 만들자!"],
+  ["ruho","가지 하나 가져오는 데 1분씩 걸리고, 발판 하나에 가지가 두 개 필요하니까… 세 개 만들려면 6분쯤 걸리겠다!"],
+  ["maru","오, 앞으로 일이 어떻게 될지 미리 생각해 봤구나. 그걸 [[예상]]한다고 해."],
+  ["q",{w:"predict", t:"m", who:"maru",
+    ctx:"“6분쯤 걸리겠다!” 루호는 앞으로 일이 어떻게 될지 미리 생각했다. 이것을 [[예상]]한다고 한다.",
+    ask:"‘예상하다’는 무슨 뜻일까?",
+    o:[["앞으로 일어날 일을 미리 짐작해 생각하다"],
+       ["이미 지나간 일을 다시 떠올리다","루호는 앞으로 걸릴 시간을 생각했어. 지나간 일이 아니지?"],
+       ["아무것도 생각하지 않고 기다리다","루호는 6분쯤 걸릴 거라고 생각했잖아! 미리 생각한 거야."]]}],
+  ["sc","bridge1",["ruho","maru","squirrel"]],
+  ["n","다람쥐들은 나뭇가지를 나르고, 루호는 밧줄로 묶고, 마루는 매듭을 살폈다. 루호가 예상한 대로, 6분쯤 지나자 새 발판 세 개가 완성되었다."],
+  ["maru","이렇게 여럿이 힘을 합쳐서 서로 돕는 걸 [[협력]]이라고 해."],
+  ["q",{w:"together", t:"u", who:"maru",
+    ctx:"여럿이 힘을 합쳐서 서로 돕는 걸 [[협력]]이라고 해.",
+    ask:"‘협력’을 바르게 쓴 문장은?",
+    o:[["우리 모둠은 서로 협력해서 커다란 지도를 완성했다."],
+       ["나는 혼자서 협력해서 방 청소를 끝냈다.","‘협력’은 혼자서는 할 수 없어! 다람쥐랑 루호랑 마루가 어떻게 했지?"],
+       ["협력이 너무 매워서 우유를 벌컥벌컥 마셨다.","‘협력’은 먹는 게 아니야. 여럿이 힘을 합치는 걸 말해!"]]}],
+  ["squirrel","찍찍! 이제 건너자! 근데… 아래를 보니까 다리가 후들거려."],
+  ["ruho","내 손 꼭 잡아. 마루는 내 어깨 잡고!"],
+  ["n","루호는 다람쥐의 손을, 마루는 루호의 어깨를 꼭 붙잡았다. 서로에게 [[의지하며]] 한 걸음씩 다리를 건넜다."],
+  ["q",{w:"rely", t:"f", who:"maru",
+    ctx:"무서울 때는 혼자 버티지 말고 서로에게 [ ? ] 건너면 돼.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["의지하며"],
+       ["화내며","화를 내면 더 무섭지! 서로 기대고 도움을 받는 걸 뭐라고 할까?"],
+       ["숨으며","숨으면 다리를 못 건너! 서로 기대고 도움을 받는 걸 뭐라고 할까?"]]}],
+  ["squirrel","찍찍! 건넜다! 너희 아니었으면 절대 못 건넜을 거야."],
+  ["maru","건너편에서 시끌벅적한 소리가 들려. 시장인가 봐. 내일 가 보자!"]
+]},
+{ title:"저울 시장", icon:["scale","scale","#ffe2a3"],
+  mission:"집에 있는 간식을 가족에게 공정하게 분배해 보기",
+  steps:[
+  ["sc","market",["ruho","maru"]],
+  ["n","다리 건너편에는 커다란 시장이 있었다. 그런데 시장 사람들이 잔뜩 화가 나서 소리를 지르고 있었다."],
+  ["maru","들어가기 전에, 주문 점검 한 번 더!"],
+  ["rv",2],
+  ["c",["ruho","maru","apple"]],
+  ["apple","내 사과가 다섯 개나 모자라! 분명 누가 몰래 가져간 거야!"],
+  ["apple","생선 장수! 아까 우리 가게 앞을 지나갔지? 네가 가져갔지?"],
+  ["c",["ruho","maru","fish"]],
+  ["fish","나는 사과를 만지지도 않았어… 왜 나한테 그래…"],
+  ["n","생선 장수 아저씨는 아무 잘못도 없는데 도둑으로 몰려서, 눈에 눈물이 그렁그렁했다."],
+  ["maru","생선 장수 아저씨, 정말 [[억울]]하겠다."],
+  ["q",{w:"unfair", t:"m", who:"maru",
+    ctx:"생선 장수 아저씨는 아무 잘못도 없는데 도둑으로 몰렸다. “정말 [[억울]]하겠다.”",
+    ask:"‘억울하다’는 무슨 뜻일까?",
+    o:[["잘못하지 않았는데 혼나거나 손해를 봐서 속상하고 답답하다"],
+       ["잘못을 해서 미안한 마음이 들다","생선 장수 아저씨는 사과를 만지지도 않았다고 했어. 잘못을 한 게 아니잖아!"],
+       ["칭찬을 받아서 기분이 좋다","눈물이 그렁그렁하대. 기분이 좋은 걸까?"]]}],
+  ["maru","루호야, 어디 단서가 없는지 찾아보자."],
+  ["n","루호는 시장 한가운데 있는 커다란 저울을 살펴보았다. 저울 접시 밑에 검은 깃털 하나가 끼어 있었다!"],
+  ["ruho","이 깃털 때문에 저울이 한쪽으로 기울어져 있었어요! 사과는 없어진 게 아니라, 처음부터 저울이 잘못 쟀던 거예요."],
+  ["c",["ruho","maru","apple"]],
+  ["apple","이런… 생선 장수가 가져간 줄 알았는데, 내가 잘못 알았구나."],
+  ["maru","맞아요. 사실과 다르게 잘못 안 거예요. 그걸 [[오해]]라고 해요."],
+  ["q",{w:"misread", t:"u", who:"maru",
+    ctx:"사실과 다르게 잘못 아는 것을 [[오해]]라고 한다.",
+    ask:"‘오해’를 바르게 쓴 문장은?",
+    o:[["친구는 내가 일부러 민 줄 알고 오해했지만, 사실 나는 넘어질 뻔했던 거였다."],
+       ["오해가 너무 맛있어서 두 그릇이나 먹었다.","‘오해’는 음식이 아니야! 사실과 다르게 잘못 아는 걸 말해."],
+       ["친구 말을 정확히 알아들어서 오해했다.","정확히 알아들었으면 오해한 게 아니지! 오해는 잘못 아는 거야."]]}],
+  ["apple","생선 장수, 오해해서 정말 미안하네."],
+  ["c",["ruho","maru","grandma"]],
+  ["grandma","이제야 저울이 누구 편도 들지 않고 똑바로 재는구나."],
+  ["q",{w:"fair", t:"f", who:"grandma",
+    ctx:"누구 편도 들지 않고, 모두에게 똑같이 올바른 저울. 이런 저울을 [ ? ] 저울이라고 하지.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["공정한"],
+       ["위태로운","위태로운 건 흔들다리였지! 누구 편도 들지 않는 올바른 걸 뭐라고 할까?"],
+       ["무서운","저울이 무서울 리가! 모두에게 똑같이 올바른 걸 뭐라고 할까?"]]}],
+  ["grandma","고맙구나, 꼬마 아가씨. 그런데 큰일이 하나 더 있단다."],
+  ["grandma","말도둑이 빵을 몽땅 가져가고 딱 한 바구니만 남겨 놓았어. 빵은 열두 개인데, 시장 사람은 여섯 명이란다."],
+  ["grandma","어떻게 나눠야 아무도 억울하지 않을까?"],
+  ["ruho","한 사람에게 두 개씩 똑같이 나눠 주면 돼요!"],
+  ["grandma","옳지! 그게 바로 공정한 [[분배]]란다."],
+  ["q",{w:"share", t:"m", who:"grandma",
+    ctx:"빵 열두 개를 여섯 명에게 두 개씩. 할머니는 이것을 공정한 [[분배]]라고 했다.",
+    ask:"‘분배’는 무슨 뜻일까?",
+    o:[["여러 사람에게 몫을 나누어 주는 것"],
+       ["혼자서 전부 차지하는 것","할머니는 여섯 명에게 두 개씩 나눴어. 혼자 다 가진 게 아니지?"],
+       ["배가 아파서 병원에 가는 것","‘분배’의 ‘배’는 우리 몸의 배가 아니야! 빵을 어떻게 했지?"]]}],
+  ["n","그런데 바구니 바닥에 크림빵 하나가 더 남아 있었다. 사과 장수와 생선 장수가 동시에 손을 뻗었다."],
+  ["c",["ruho","maru","fish"]],
+  ["fish","……아니야, 사과 장수 자네가 먹게. 사과 때문에 오늘 속상했잖아."],
+  ["maru","와… 자기가 먹을 수 있는데도 먼저 내어 주었어. 이걸 [[양보]]라고 해."],
+  ["q",{w:"yield", t:"f", who:"maru",
+    ctx:"생선 장수는 마지막 크림빵을 사과 장수에게 [ ? ].",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["양보했다"],
+       ["빼앗았다","생선 장수는 먼저 손을 거두었어. 빼앗은 게 아니지?"],
+       ["숨겼다","숨긴 게 아니라 ‘자네가 먹게’ 하고 내어 줬잖아!"]]}],
+  ["n","빵을 나눠 먹은 시장 사람들의 얼굴이 환해졌다. 사과 장수와 생선 장수도 서로 웃으며 악수를 했다."],
+  ["c",["ruho","maru","grandma"]],
+  ["grandma","탑은 아직 멀었단다. 오늘 밤은 언덕 아래에서 쉬어 가거라."],
+  ["maru","내일은 캠핑이다! 루호야, 모닥불 피워 보자."]
+]},
+{ title:"모닥불 밤", icon:["fire","fire","#3a2d5c"],
+  mission:"가족에게 배려하는 행동 하나를 하고, 무엇을 했는지 아빠한테 말해 주기",
+  steps:[
+  ["sc","camp",["ruho","maru"]],
+  ["n","언덕 아래, 루호와 마루는 모닥불을 피웠다. 하루 종일 걸어서 다리가 퉁퉁 부었다."],
+  ["maru","잠들기 전에 주문 점검!"],
+  ["rv",2],
+  ["ruho","다리 아파. 배고파. 집에 가고 싶어. 왜 하필 나야?"],
+  ["n","루호는 괜히 입을 삐죽 내밀고 계속 [[투정]]을 부렸다."],
+  ["q",{w:"whine", t:"m", who:"maru",
+    ctx:"“다리 아파. 배고파. 왜 하필 나야?” 루호는 계속 [[투정]]을 부렸다.",
+    ask:"‘투정’은 무슨 뜻일까?",
+    o:[["마음에 들지 않아 떼를 쓰며 조르거나 불평하는 것"],
+       ["다른 사람을 칭찬해 주는 것","루호가 칭찬을 하고 있었을까? 아프다, 배고프다 하고 있었지?"],
+       ["조용히 잠을 자는 것","루호는 입을 삐죽 내밀고 계속 불평하고 있었어!"]]}],
+  ["maru","그래도 여기까지 잘 왔잖아. 내 츄르 반 줄까?"],
+  ["ruho","됐어! 너는 고양이니까 하나도 안 힘들잖아!"],
+  ["n","마루의 귀가 축 처졌다. 마루는 아무 말 없이 모닥불 반대편으로 가서 등을 돌리고 앉았다."],
+  ["maru","……나도 발바닥 아팠는데. 루호랑 같이 가고 싶어서 참은 건데."],
+  ["n","마루는 루호가 자기 마음을 몰라준 것 같아 [[서운했다]]."],
+  ["q",{w:"hurt", t:"u", who:"maru",
+    ctx:"마루는 루호가 자기 마음을 몰라준 것 같아 [[서운했다]].",
+    ask:"‘서운하다’를 바르게 쓴 문장은?",
+    o:[["단짝 친구가 내 생일을 잊어버려서 서운했다."],
+       ["시험에서 백 점을 받아서 무척 서운했다.","백 점이면 기쁘지! ‘서운하다’는 마음을 몰라줘서 섭섭할 때 쓰는 말이야."],
+       ["국이 너무 서운해서 소금을 넣었다.","맛을 말하는 게 아니야. 마루 마음이 어땠는지 떠올려 봐!"]]}],
+  ["n","마루의 축 처진 등을 보자, 루호의 가슴이 콕 찔렸다."],
+  ["ruho","‘아까 그런 말 하지 말 걸… 마루도 힘들었을 텐데.’"],
+  ["n","이미 한 일을 두고 ‘그러지 말걸’ 하며 마음 아파하는 것. 루호는 자기가 한 말을 [[후회했다]]."],
+  ["q",{w:"regret", t:"f", who:"maru",
+    ctx:"“아까 그런 말 하지 말 걸.” 루호는 자기가 한 말을 [ ? ].",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["후회했다"],
+       ["자랑했다","자랑할 일이 아니었지! 이미 한 일을 두고 ‘그러지 말걸’ 하는 마음은?"],
+       ["기대했다","기대는 앞으로 일어날 좋은 일을 기다리는 거야. 이미 한 말을 두고 마음 아파하는 건?"]]}],
+  ["ruho","마루야… 아까는 미안해. 너도 발바닥 아팠지?"],
+  ["n","루호는 자기 담요를 반으로 접어 마루 발밑에 깔아 주었다. 마루 발이 덜 차갑고, 덜 아프도록."],
+  ["maru","……이거 나 주려고?"],
+  ["maru","내 입장을 생각해서 마음을 써 준 거구나. 루호가 지금 한 게 [[배려]]야."],
+  ["q",{w:"care", t:"m", who:"maru",
+    ctx:"루호는 마루 발이 덜 아프도록 담요를 깔아 주었다. 이것이 [[배려]]다.",
+    ask:"‘배려’는 무슨 뜻일까?",
+    o:[["다른 사람의 입장을 생각해서 마음을 써 주는 것"],
+       ["내가 먼저 편해지려고 하는 것","루호는 자기 담요를 마루한테 줬어. 자기만 편하려고 한 게 아니지?"],
+       ["다른 사람과 힘을 겨루는 것","겨루는 이야기는 없었어. 마루 입장을 생각해서 한 행동이었지?"]]}],
+  ["maru","고마워. 나도 아까 등 돌려서 미안해."],
+  ["ruho","앞으로 힘들 땐 투정 말고 ‘나 힘들어’라고 말할게. 꼭."],
+  ["n","루호는 모닥불을 보며 마음속으로 굳게 [[다짐했다]]."],
+  ["q",{w:"resolve", t:"u", who:"maru",
+    ctx:"루호는 모닥불을 보며 마음속으로 굳게 [[다짐했다]].",
+    ask:"‘다짐하다’를 바르게 쓴 문장은?",
+    o:[["새해에는 매일 줄넘기를 하겠다고 굳게 다짐했다."],
+       ["동생이랑 다짐해서 장난감을 망가뜨렸다.","‘다짐하다’는 같이 부수는 게 아니야. 앞으로 이렇게 하겠다고 마음을 굳게 먹는 거야."],
+       ["어제 이미 끝난 숙제를 다짐했다.","다짐은 앞으로 할 일을 두고 하는 거야. 이미 끝난 일은 다짐할 수 없어!"]]}],
+  ["n","그날 밤, 루호와 마루는 담요 하나를 나눠 덮고 잠이 들었다."],
+  ["maru","(잠꼬대) 츄르… 다섯 개…"]
+]},
+{ title:"거울 호수", icon:["carp","carp","#7fd0ef"],
+  mission:"진짜 마루와 다른 동물 하나를 골라 공통점 두 개, 차이점 두 개를 아빠한테 말해 주기",
+  steps:[
+  ["sc","lake",["ruho","maru"]],
+  ["maru","출발하기 전에, 주문 점검!"],
+  ["rv",2],
+  ["n","언덕을 넘자 눈앞에 커다란 호수가 나타났다. 바람 한 점 없이, 물결도 일지 않는 [[잔잔한]] 호수였다."],
+  ["q",{w:"calm", t:"m", who:"maru",
+    ctx:"바람 한 점 없이, 물결도 일지 않는 [[잔잔한]] 호수였다.",
+    ask:"‘잔잔하다’는 무슨 뜻일까?",
+    o:[["바람이나 물결이 일지 않고 조용하다"],
+       ["파도가 집채만큼 크게 친다","물결도 일지 않는다고 했어. 파도가 크게 칠까?"],
+       ["물이 펄펄 끓고 있다","끓는 물 이야기는 없었어. 물결 없이 조용하다고 했지?"]]}],
+  ["c",["ruho","maru","carp"]],
+  ["carp","뻐끔. 나는 거울 호수의 잉어 할멈. 호수를 건너려면 내 수수께끼를 풀어야 해."],
+  ["carp","물 밖에 있는 마루와, 물에 비친 마루. 둘을 나란히 놓고 같은 점과 다른 점을 찾아보렴."],
+  ["n","루호는 물 밖의 마루와 물에 비친 마루를 번갈아 보며 꼼꼼히 [[비교했다]]."],
+  ["q",{w:"compare", t:"u", who:"carp",
+    ctx:"루호는 두 마루를 번갈아 보며 꼼꼼히 [[비교했다]].",
+    ask:"뻐끔. ‘비교하다’를 바르게 쓴 문장은?",
+    o:[["사과와 배를 나란히 놓고 크기와 맛을 비교했다."],
+       ["혼자 있는 연필 한 자루를 비교했다.","비교하려면 둘 이상이 있어야 해! 혼자 있는 건 비교할 수 없어."],
+       ["너무 졸려서 이불을 비교하고 잤다.","‘비교하다’는 덮는 게 아니야! 둘을 놓고 같은 점, 다른 점을 살펴보는 거야."]]}],
+  ["ruho","둘 다 털이 크림색이고, 눈이 동글동글한 구리색이에요!"],
+  ["carp","뻐끔. 여럿에 똑같이 있는 점, 그걸 [[공통점]]이라 하지."],
+  ["q",{w:"common", t:"f", who:"carp",
+    ctx:"털이 크림색이고 눈이 동글동글한 것은 두 마루의 [ ? ]이다.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["공통점"],
+       ["차이점","차이점은 서로 다른 점이야! 털 색과 눈은 둘이 똑같지?"],
+       ["문제점","잘못된 데가 있다는 말이 아니야. 둘에게 똑같이 있는 점을 뭐라고 할까?"]]}],
+  ["ruho","그런데 물에 비친 마루는 거꾸로 뒤집혀 있어요! 진짜 마루는 귀가 위에 있는데, 물속 마루는 귀가 아래에 있어요!"],
+  ["carp","뻐끔! 잘 찾았구나. 서로 같지 않고 다른 점, 그것이 [[차이점]]이란다."],
+  ["q",{w:"differ", t:"m", who:"carp",
+    ctx:"진짜 마루는 귀가 위에, 물에 비친 마루는 귀가 아래에 있다. 이것은 두 마루의 [[차이점]]이다.",
+    ask:"‘차이점’은 무슨 뜻일까?",
+    o:[["서로 같지 않고 다른 점"],
+       ["서로 똑같은 점","그건 방금 찾은 ‘공통점’이야! 귀 위치는 서로 달랐지?"],
+       ["자동차를 타고 가는 곳","‘차이점’은 자동차랑 상관없어! 서로 다른 점을 말해."]]}],
+  ["carp","마지막 수수께끼다. 호수에는 진짜 징검돌과 가짜 징검돌이 섞여 있어. 진짜는 이끼가 끼어 있고, 가짜는 반짝반짝 매끈하지."],
+  ["n","루호는 돌 하나하나를 살피며 진짜와 가짜를 [[구별했다]]. 이끼 낀 돌만 골라 밟자, 무사히 호수를 건널 수 있었다."],
+  ["q",{w:"tellapart", t:"f", who:"carp",
+    ctx:"이끼가 낀 돌과 매끈한 돌을 보고, 루호는 진짜와 가짜를 [ ? ].",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["구별했다"],
+       ["섞었다","섞어 버리면 어느 게 진짜인지 모르잖아! 차이를 보고 가려내는 걸 뭐라고 할까?"],
+       ["잊었다","잊어버렸으면 호수에 빠졌을 거야! 차이를 보고 가려내는 걸 뭐라고 할까?"]]}],
+  ["carp","뻐끔뻐끔! 비교하고, 같은 점과 다른 점을 찾고, 구별해 냈구나. 그게 바로 생각하는 힘이란다."],
+  ["c",["ruho","maru"]],
+  ["maru","루호야, 저기 협곡이 보여. 그 너머가 바로 말도둑의 탑이래!"]
+]},
+{ title:"메아리 협곡", icon:["golem","golem","#ffcf9e"],
+  mission:"요즘 한 실수 하나를 정직하게 말해 보기 (아빠도 하나 말하기!)",
+  steps:[
+  ["sc","canyon",["ruho","maru"]],
+  ["maru","협곡에 들어가기 전에 주문 점검!"],
+  ["rv",2],
+  ["c",["ruho","maru","golem"]],
+  ["n","협곡 입구에는 커다란 돌 지킴이가 서 있었다. 지킴이 앞에는 반짝이는 수정 꽃이 피어 있었다."],
+  ["golem","쿠웅. 이 길은 거짓말을 하지 않는 사람만 지나갈 수 있다."],
+  ["n","루호가 지킴이를 올려다보다가 그만 발을 헛디뎠다. 쨍그랑! 수정 꽃 하나가 부러지고 말았다."],
+  ["ruho","앗… 일부러 그런 게 아닌데…"],
+  ["maru","일부러 한 게 아니라 조심하지 못해서 잘못한 일. 그걸 [[실수]]라고 해."],
+  ["q",{w:"mistake", t:"m", who:"maru",
+    ctx:"루호는 발을 헛디뎌서 그만 수정 꽃을 부러뜨렸다. 일부러 그런 것은 아니었다. 이것은 [[실수]]다.",
+    ask:"‘실수’는 무슨 뜻일까?",
+    o:[["조심하지 않아서 잘못하는 것"],
+       ["일부러 나쁜 일을 꾸미는 것","루호는 일부러 그런 게 아니라고 했어!"],
+       ["아주 잘해서 칭찬받는 것","꽃이 부러졌는데 칭찬받을 일일까?"]]}],
+  ["n","주위에는 아무도 없었다. 마루가 속삭였다. “모른 척하고 그냥 지나갈까…?”"],
+  ["ruho","아니야. 내가 그런 거니까 솔직하게 말할래."],
+  ["ruho","지킴이님, 제가 실수로 수정 꽃을 부러뜨렸어요. 죄송합니다."],
+  ["golem","쿠웅. 거짓이나 숨김 없이 바르게 말했구나. [[정직]]한 아이로군."],
+  ["q",{w:"honest", t:"u", who:"golem",
+    ctx:"거짓이나 숨김 없이 바르게 말하는 것. 지킴이는 루호를 [[정직]]한 아이라고 했다.",
+    ask:"쿠웅. ‘정직하다’를 바르게 쓴 문장은 무엇이냐?",
+    o:[["시험지가 잘못 채점된 걸 알고, 선생님께 정직하게 말씀드렸다."],
+       ["꽃병을 깨 놓고 고양이가 그랬다고 정직하게 거짓말했다.","거짓말은 정직의 반대야! 정직하다는 건 숨기지 않고 바르게 말하는 거야."],
+       ["정직하게 매운 라면을 먹었다.","‘정직하다’는 먹는 모습이 아니야. 거짓 없이 바른 마음을 말해."]]}],
+  ["golem","하지만 부러진 꽃은 어떻게 할 것이냐?"],
+  ["ruho","제가 한 일이니까 제가 고칠게요. 꽃을 고치는 방법을 알려 주세요."],
+  ["golem","쿠웅. 자기가 한 일을 끝까지 맡아 해내려는 마음. 그것이 [[책임]]이다."],
+  ["q",{w:"duty", t:"f", who:"golem",
+    ctx:"내가 한 일은 내가 끝까지 맡아서 해낸다. 루호는 부러진 꽃에 대한 [ ? ]을 지기로 했다.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["책임"],
+       ["간식","간식을 ‘진다’니! 내가 한 일을 끝까지 맡는 마음을 뭐라고 할까?"],
+       ["장난감","장난감은 지는 게 아니야. 내가 한 일을 끝까지 맡아 해내는 걸 뭐라고 할까?"]]}],
+  ["golem","부러진 꽃에 지금까지 모은 주문을 하나씩 속삭여 주어라. 이 꽃은 고운 말을 먹고 자란다."],
+  ["n","루호는 ‘용기’, ‘배려’, ‘양보’… 지금까지 모은 주문을 하나씩 속삭였다. 그러자 부러진 꽃이 반짝이며 다시 붙었다."],
+  ["ruho","제가 잘못한 거 맞아요. 앞으로는 더 조심할게요."],
+  ["maru","자기 잘못을 그렇다고 받아들이는 것. 루호는 자기 실수를 [[인정]]했어."],
+  ["q",{w:"admit", t:"m", who:"maru",
+    ctx:"“제가 잘못한 거 맞아요.” 루호는 자기 실수를 [[인정]]했다.",
+    ask:"‘인정하다’는 무슨 뜻일까?",
+    o:[["어떤 일이 옳거나 그렇다고 받아들이다"],
+       ["끝까지 아니라고 우기다","루호는 ‘제가 잘못한 거 맞아요’라고 했어. 우긴 게 아니지?"],
+       ["다른 사람 탓으로 돌리다","루호는 남 탓을 하지 않았어! 자기 잘못이라고 했지?"]]}],
+  ["golem","쿠웅… 이제 너를 탓하지 않겠다. 지나가거라, 정직한 아이야."],
+  ["n","지킴이는 루호의 잘못을 너그럽게 [[용서해]] 주었다."],
+  ["q",{w:"forgive", t:"u", who:"maru",
+    ctx:"지킴이는 루호의 잘못을 너그럽게 [[용서해]] 주었다.",
+    ask:"‘용서하다’를 바르게 쓴 문장은?",
+    o:[["동생이 진심으로 사과해서, 장난감 망가뜨린 걸 용서해 주었다."],
+       ["내가 잘못해 놓고 친구에게 ‘널 용서해 줄게’라고 했다.","잘못한 건 나인데 내가 용서해 준다니! 용서는 잘못을 당한 사람이 너그럽게 덮어 주는 거야."],
+       ["용서가 너무 시끄러워서 귀를 막았다.","‘용서’는 소리가 아니야. 잘못을 너그럽게 덮어 주는 거야."]]}],
+  ["maru","루호, 멋있었어. 나 같으면 모른 척했을지도 몰라."],
+  ["maru","저기 봐… 협곡 끝에 말도둑의 탑이야. 내일은 드디어 탑에 들어간다!"]
+]},
+{ title:"말도둑의 탑", icon:["tower","tower","#3b2b6e"],
+  mission:"끈기 있게 끝까지 해낸 일 하나를 아빠한테 자랑하기",
+  steps:[
+  ["sc","tower",["ruho","maru"]],
+  ["n","협곡을 빠져나오자, 드디어 말도둑의 탑이 눈앞에 나타났다."],
+  ["n","탑은 구름을 뚫을 만큼 높고, 올려다보면 목이 아플 만큼 크고 [[웅장했다]]. 꼭대기에서는 수많은 글자들이 반딧불처럼 깜빡이고 있었다."],
+  ["q",{w:"grand", t:"m", who:"maru",
+    ctx:"탑은 구름을 뚫을 만큼 높고, 크고 [[웅장했다]].",
+    ask:"‘웅장하다’는 무슨 뜻일까?",
+    o:[["아주 크고 멋져서 우러러보게 되다"],
+       ["작고 아담해서 귀엽다","구름을 뚫을 만큼 높다고 했어. 작고 귀여울까?"],
+       ["낡아서 곧 무너질 것 같다","그건 흔들다리 때 배운 ‘위태롭다’에 가까워! 탑은 크고 멋졌지?"]]}],
+  ["ruho","문이… 몇 개나 있는 거야. 마루야, 나 심장이 쿵쾅거려."],
+  ["n","루호는 실패할까 봐, 말도둑한테 들킬까 봐 마음이 [[조마조마했다]]."],
+  ["q",{w:"nervous", t:"u", who:"maru",
+    ctx:"루호는 실패할까 봐 마음이 [[조마조마했다]].",
+    ask:"‘조마조마하다’를 바르게 쓴 문장은?",
+    o:[["달리기 결승선 앞에서 넘어질까 봐 조마조마했다."],
+       ["따뜻한 이불 속에서 조마조마하게 푹 잤다.","푹 잔다는 건 마음이 편할 때지! ‘조마조마하다’는 걱정돼서 마음 졸일 때야."],
+       ["조마조마가 너무 길어서 가위로 잘랐다.","‘조마조마’는 물건이 아니야! 일이 잘못될까 봐 마음 졸이는 걸 말해."]]}],
+  ["maru","루호야, 숨 크게 쉬어. 하나, 둘, 셋. 떨려도 마음을 가라앉히면 실수를 덜 해."],
+  ["n","루호는 숨을 천천히 쉬며 마음을 가라앉혔다. 떨리던 손이 멈추고, 머릿속이 맑아졌다. 루호는 [[침착해졌다]]."],
+  ["q",{w:"composed", t:"f", who:"maru",
+    ctx:"급한 일이 생겨도 들뜨지 말고 마음을 가라앉혀야 해. 그래야 [ ? ] 문제를 풀 수 있어.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["침착하게"],
+       ["허둥지둥","허둥지둥하면 실수하기 쉽지! 마음을 가라앉히고 차분한 걸 뭐라고 할까?"],
+       ["조마조마하게","조마조마하면 마음이 더 졸여져! 들뜨지 않고 차분한 건?"]]}],
+  ["c",["ruho","maru","thief"]],
+  ["thief","크크크. 여기까지 오다니. 하지만 내 탑의 문은 주문을 아는 자만 열 수 있다!"],
+  ["maru","루호야, 지금까지 모은 주문을 하나하나 다시 떠올려 봐."],
+  ["n","루호는 마을에서, 숲에서, 다리와 시장과 호수에서 모은 주문들을 하나씩 [[되새겼다]]."],
+  ["q",{w:"recall", t:"m", who:"maru",
+    ctx:"루호는 지금까지 모은 주문들을 하나씩 [[되새겼다]].",
+    ask:"‘되새기다’는 무슨 뜻일까?",
+    o:[["지난 일이나 배운 것을 다시 떠올려 곰곰이 생각하다"],
+       ["처음 보는 것을 새로 배우다","루호는 이미 모은 주문을 떠올렸어. 처음 보는 게 아니지?"],
+       ["날아간 새를 다시 잡아 오다","‘되새기다’는 새랑 상관없어! 배운 걸 다시 떠올리는 거야."]]}],
+  ["boss",5],
+  ["n","다섯 개의 문이 모두 열렸다. 루호는 한 번도 포기하지 않았다."],
+  ["thief","이, 이럴 수가… 몇 번을 막아도 계속 오잖아!"],
+  ["maru","쉽게 포기하지 않고 끝까지 버티는 힘. 그게 루호의 [[끈기]]야!"],
+  ["q",{w:"grit", t:"f", who:"maru",
+    ctx:"어려워도 포기하지 않고 끝까지 버티는 힘을 [ ? ]라고 해.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["끈기"],
+       ["핑계","핑계는 하기 싫어서 대는 이유야! 포기하지 않고 끝까지 버티는 힘은?"],
+       ["짜증","짜증을 내면 금방 지치지! 포기하지 않고 끝까지 버티는 힘은?"]]}],
+  ["thief","좋다… 꼭대기로 올라와라. 거기서 기다리마."],
+  ["maru","내일은 탑 꼭대기야. 말도둑이 왜 말을 훔쳤는지 알아내자."]
+]},
+{ title:"탑 꼭대기에서", icon:["thief","thief","#4a3b7a"],
+  mission:"이번 모험에서 가장 뿌듯했던 순간을 아빠한테 말해 주기",
+  steps:[
+  ["sc","top",["ruho","maru","thief"]],
+  ["maru","마지막 이야기야! 주문 점검부터!"],
+  ["rv",3],
+  ["n","탑 꼭대기 방은 훔쳐 온 말들로 가득했고, 말도둑은 그 한가운데에 혼자 쪼그려 앉아 있었다."],
+  ["ruho","왜 마을 사람들의 말을 훔쳐 간 거야?"],
+  ["thief","……아무도 나랑 이야기해 주지 않았어. 다들 나를 보면 무섭다고 도망갔거든."],
+  ["thief","그래서 생각했지. 말을 전부 가져오면, 말이 필요한 사람들이 나를 찾아오지 않을까 하고."],
+  ["maru","그랬구나. 외로움이 이 모든 일의 [[원인]]이었어."],
+  ["q",{w:"cause", t:"m", who:"maru",
+    ctx:"외로움이 이 모든 일의 [[원인]]이었어.",
+    ask:"‘원인’은 무슨 뜻일까?",
+    o:[["어떤 일이 일어나게 만든 까닭"],
+       ["어떤 일이 다 끝나고 마지막에 생긴 일","그건 ‘결과’라는 주문이야! 외로움은 말도둑이 말을 훔치게 만든 ‘까닭’이었지?"],
+       ["아주 먼 곳에 사는 사람","‘원인’은 사람이 아니야. 왜 그런 일이 생겼는지, 그 까닭을 말해."]]}],
+  ["ruho","그럼 훔치지 말고 그냥 말을 걸면 되잖아. 지금 나랑 이렇게 이야기하고 있는 것처럼!"],
+  ["thief","……어? 정말이네. 나 지금… 누군가랑 이야기하고 있어."],
+  ["maru","원인을 알았으니 풀 방법도 보여. 말은 돌려주고, 대신 마을 친구들이랑 이야기하면 돼!"],
+  ["n","꼬여 있던 일이 하나씩 풀리기 시작했다. 루호와 마루는 말도둑의 문제를 [[해결]]하고 있었다."],
+  ["q",{w:"solve", t:"u", who:"maru",
+    ctx:"루호와 마루는 말도둑의 문제를 [[해결]]하고 있었다.",
+    ask:"‘해결하다’를 바르게 쓴 문장은?",
+    o:[["친구와 다툰 일을 대화로 해결했다."],
+       ["문제를 해결해서 더 꼬이게 만들었다.","해결하면 문제가 풀리는 거야! 더 꼬이면 해결한 게 아니지."],
+       ["해결이 너무 달아서 이가 썩었다.","‘해결’은 사탕이 아니야! 문제를 풀어서 끝내는 걸 말해."]]}],
+  ["thief","미안해. 말들을 전부 돌려줄게."],
+  ["n","말도둑이 창문을 활짝 열자, 방 안의 글자들이 반딧불처럼 날아올라 마을 쪽으로 흩어졌다."],
+  ["q",{w:"result", t:"f", who:"maru",
+    ctx:"말도둑이 말을 돌려준 [ ? ], 마을 사람들은 다시 하고 싶은 말을 할 수 있게 되었다.",
+    ask:"빈칸에 들어갈 주문은?",
+    o:[["결과"],
+       ["원인","원인은 일이 생긴 ‘까닭’이었지? 말을 돌려줘서 마지막에 생긴 일은 뭐라고 할까?"],
+       ["근거","근거는 내 생각이 맞다는 증거였어. 어떤 일 때문에 마지막에 생긴 일은?"]]}],
+  ["sc","home",["ruho","maru","thief"]],
+  ["n","다음 날, 루호는 말도둑을 데리고 마을로 돌아왔다. 마을 사람들은 말도둑을 보고 멈칫했다."],
+  ["c",["ruho","maru","baker"]],
+  ["baker","이, 이 녀석이 그 말도둑이라고?"],
+  ["ruho","아저씨, 말도둑은 생긴 건 좀 달라도 우리처럼 친구가 필요했던 거래요. 말도둑 이야기도 들어 봐 주세요."],
+  ["baker","흠… 그래, 생긴 게 달라도 생각은 소중하지. 어디 한번 들어 보자꾸나."],
+  ["maru","나와 달라도 그 사람을 귀하게 여기고 생각을 들어 주는 것. 그게 [[존중]]이야."],
+  ["q",{w:"respect", t:"m", who:"maru",
+    ctx:"생긴 게 달라도 말도둑의 생각을 귀하게 여기고 들어 주었다. 이것이 [[존중]]이다.",
+    ask:"‘존중하다’는 무슨 뜻일까?",
+    o:[["다른 사람을 귀하게 여기고 그 생각을 소중히 대하다"],
+       ["나와 다르면 무시하고 따돌리다","그건 존중의 반대야! 빵집 아저씨는 말도둑 이야기를 들어 보기로 했지?"],
+       ["다른 사람 물건을 몰래 가져가다","그건 말도둑이 처음에 한 나쁜 일이잖아! 존중은 상대를 귀하게 여기는 거야."]]}],
+  ["c",["ruho","maru","thief"]],
+  ["thief","고마워… 나도 이제 친구가 생긴 것 같아."],
+  ["n","마을에는 다시 말이 돌아왔다. 빵집에서는 “빵 사세요! 갓 구운 빵이요!” 하는 소리가 들려왔다."],
+  ["n","포기하지 않고 끝까지 해낸 일을 떠올리자, 루호의 가슴속이 따뜻하게 꽉 차올랐다. 이런 마음을 [[뿌듯하다]]고 한다."],
+  ["q",{w:"proud", t:"u", who:"maru",
+    ctx:"끝까지 해낸 일을 떠올리자, 가슴속이 따뜻하게 꽉 차올랐다. 이런 마음을 [[뿌듯하다]]고 한다.",
+    ask:"‘뿌듯하다’를 바르게 쓴 문장은?",
+    o:[["줄넘기 100개를 처음으로 성공해서 무척 뿌듯했다."],
+       ["동생이 내 과자를 몰래 먹어서 뿌듯했다.","과자를 뺏기면 속상하지! 내가 뭔가를 해냈을 때 마음이 어떨까?"],
+       ["비가 와서 운동화가 뿌듯하게 젖었다.","젖은 모양을 말하는 말이 아니야. 해냈을 때 마음이 꽉 차게 기쁜 느낌이야!"]]}],
+  ["c",["ruho","maru"]],
+  ["n","그렇게 모든 일이 끝났다. 그런데 마루는… 여전히 루호하고만 말을 했다."],
+  ["maru","쉿. 이건 우리 둘만의 비밀이야."],
+  ["maru","그런데 루호야… 탑 지하실에서 이상한 지도를 하나 주웠어. 이건 다음에 같이 보자."]
+]}
+];
+
+/* ---------------- 그리기 ---------------- */
+function svg(name, pal){
+  const rows = SP[name], W = rows[0].length, H = rows.length;
+  let r = "";
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < W) {
+      const c = row[x];
+      if (c === ".") { x++; continue; }
+      let x2 = x; while (x2 < W && row[x2] === c) x2++;
+      r += `<rect x="${x}" y="${y}" width="${x2 - x}" height="1.02" fill="${pal[c] || "#f0f"}"/>`;
+      x = x2;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const W16 = n => SP[n][0].length;
+function sp(name, pal, k, pos, cls){
+  return `<div class="p spr ${cls || ""}" style="width:${W16(name) * k}cqw;${pos}">${svg(name, pal)}</div>`;
+}
+const ic = (name, pal) => `<span class="spr">${svg(name, pal)}</span>`;
+const palOf = id => id === "maru" ? PAL.maru : id === "ruho" ? PAL.girl : PAL[id];
+const icPal = n => PAL[EPS[n].icon[1]] || palOf(EPS[n].icon[1]);
+
+/* ---------------- 장면 ---------------- */
+const STARS = Array.from({length:40}, (_, i) => `${(i * 37 % 100)}cqw ${(i * 23 % 34)}cqw 0 ${i % 3 ? 0 : .25}cqw #fff`).join(",");
+const LETTERS = "가나다라마바사아자차카타파하말빵꿈별".split("");
+function letters(n, top){
+  let h = "";
+  for (let i = 0; i < n; i++) h += `<span class="lt" style="left:${(i * 29 + 7) % 92}%;top:${top + (i * 17 % 30)}%;animation-delay:-${(i * .7) % 3}s">${LETTERS[i % LETTERS.length]}</span>`;
+  return h;
+}
+const sky = (a, b) => `<div class="sky" style="background:linear-gradient(${a},${b})"></div>`;
+const gnd = c => `<div class="gnd" style="background:${c}"></div>`;
+const stars = () => `<i class="stars" style="box-shadow:${STARS}"></i>`;
+const cliffs = () => `<div class="deep"></div><div class="cliffL"></div><div class="cliffR"></div>`;
+const SCENES = {
+  village: () => sky("#8fd3ff","#d4f0ff") + sp("cloud", PAL.cloud, .9, "left:6%;top:9%") + sp("cloud", PAL.cloud, .7, "left:62%;top:17%") + gnd("#7cc45a")
+    + sp("house", PAL.house, 1.05, "left:36%;bottom:26%") + sp("tree", PAL.tree, .8, "right:20%;bottom:27%") + sp("house", PAL.house2, .75, "right:2%;bottom:28%"),
+  forest: () => sky("#2e6a4c","#4e8d63") + sp("tree", PAL.dtree, .65, "left:58%;bottom:30%") + sp("tree", PAL.dtree, .8, "left:34%;bottom:28%") + gnd("#2b553a")
+    + sp("tree", PAL.dtree, 1.3, "left:-6%;bottom:22%") + sp("tree", PAL.dtree, 1.35, "right:-7%;bottom:22%"),
+  owl: () => SCENES.forest(),
+  cliff: () => sky("#ff9a6b","#ffd6a0") + sp("tower", PAL.tower, .35, "left:47%;bottom:31%") + cliffs(),
+  bridge0: () => sky("#ff9a6b","#ffd6a0") + cliffs() + `<div class="brg"><i></i><i></i><i class="gone"></i><i class="gone"></i><i class="gone"></i><i></i><i></i></div>`,
+  bridge1: () => sky("#ff9a6b","#ffd6a0") + cliffs() + `<div class="brg">${"<i></i>".repeat(7)}</div>`,
+  market: () => sky("#ffd27a","#fff0c8") + gnd("#d9a066") + sp("stall", PAL.stall, 1.15, "left:2%;bottom:24%") + sp("scale", PAL.scale, .95, "left:42%;bottom:27%") + sp("stall", PAL.stall2, 1.15, "right:2%;bottom:24%"),
+  camp: () => sky("#1d1a3d","#3a2d5c") + stars() + gnd("#2d3b2a") + sp("tree", PAL.dtree, 1.2, "right:-6%;bottom:22%") + `<div class="glow"></div>` + sp("fire", PAL.fire, .95, "left:46%;bottom:10%", "fire"),
+  lake: () => sky("#bfe9ff","#e9f8ff") + sp("cloud", PAL.cloud, .8, "left:50%;top:10%") + sp("tower", PAL.tower, .3, "left:76%;bottom:29cqw") + `<div class="water"></div><div class="dock"></div>`
+    + sp("cat", PAL.maru, .8, "left:24%;bottom:1.2cqw", "refl"),
+  canyon: () => sky("#ffc18a","#ffe8c9") + gnd("#c48a5e") + `<div class="rock l"></div><div class="rock r"></div>` + sp("flower", PAL.flower, .7, "right:32%;bottom:10%"),
+  tower: () => sky("#1b1440","#3b2b6e") + stars() + gnd("#2c2350") + sp("tower", PAL.tower, 1.55, "left:40%;bottom:25%") + letters(6, 4),
+  top: () => `<div class="wall"></div><div class="win"><div class="moon"></div></div>` + gnd("#2a2147") + letters(12, 8),
+  home: () => sky("#ff9a7a","#ffd9a8") + gnd("#7cc45a") + sp("house", PAL.house, 1.05, "left:36%;bottom:26%") + sp("tree", PAL.tree, .8, "right:20%;bottom:27%") + sp("house", PAL.house2, .75, "right:2%;bottom:28%") + letters(10, 30)
+};
+const BASE = {cliff:"31%", bridge0:"31%", bridge1:"31%", lake:"14cqw"};
+
+/* ---------------- 저장 ---------------- */
+const KEY = "maru-malddodook-v2";
+let S;
+function fresh(){ return {v:2, sound:true, limit:2, words:{}, eps:{}, stamps:{}, cur:null, churu:0, best:0}; }
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = fresh(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let STORE_OK = true;
+try { localStorage.setItem("__maru_t", "1"); STORE_OK = localStorage.getItem("__maru_t") === "1"; localStorage.removeItem("__maru_t"); } catch (e) { STORE_OK = false; }
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+function dayStr(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function yesterday(){ const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); }
+function today(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+const NEP = EPS.length - 1;
+const EPN = Array.from({length:NEP}, (_, i) => i + 1);
+const ws = id => S.words[id] || (S.words[id] = {got:false, first:null, ok:0, ng:0, mine:""});
+const gotN = () => WORDS.filter(w => S.words[w.id] && S.words[w.id].got).length;
+const stampN = () => Object.keys(S.stamps).length;
+const pendingMis = () => EPN.filter(n => S.eps[n] && !S.stamps[n]).length;
+const doneToday = () => EPN.filter(n => S.eps[n] && S.eps[n].date === today()).length;
+function starsOf(n){ const e = S.eps[n]; return e ? 1 + (e.s2 ? 1 : 0) + (e.wrote ? 1 : 0) : 0; }
+function status(n){
+  if (S.eps[n]) return "clear";
+  if (n > 1 && !S.eps[n - 1]) return "lock";
+  if (S.limit > 0 && doneToday() >= S.limit) return "wait";
+  return "open";
+}
+
+/* ---------------- 소리 ---------------- */
+let AC = null;
+function audio(){ if (!S.sound) return null; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } return AC; }
+function tone(f, d, t0, type, v){
+  const a = audio(); if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (t0 || 0);
+    o.type = type || "square"; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(v || .045, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const sfx = {
+  blip: () => tone(1250, .025, 0, "square", .012),
+  tap: () => tone(880, .05, 0, "square", .03),
+  ok: () => { tone(660, .09); tone(880, .09, .09); tone(1320, .18, .18); },
+  no: () => { tone(220, .14, 0, "sawtooth", .04); tone(170, .2, .12, "sawtooth", .04); },
+  get: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i === 4 ? .35 : .1, i * .1)),
+  stamp: () => { tone(110, .18, 0, "square", .08); tone(70, .25, .05, "triangle", .1); }
+};
+
+/* ---------------- 공통 ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const rich = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>");
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const view = $(".view"), topbar = $(".top");
+function top(title, left, right){ topbar.innerHTML = `${left || ""}<h1>${esc(title)}</h1>${right || ""}`; }
+const homeBtn = `<button class="tb" data-act="title">처음</button>`;
+const soundBtn = () => `<button class="tb" data-act="sound" aria-label="소리">${S.sound ? "소리 켬" : "소리 끔"}</button>`;
+const starRow = (n, cls) => `<span class="${cls || "stars"}">${[1,2,3].map(i => `<span class="spr${i <= n ? " on" : ""}">${svg("star", i <= n ? PAL.star : PAL.star0)}</span>`).join("")}</span>`;
+let OV = null;
+function overlay(html){ closeOv(); OV = document.createElement("div"); OV.className = "ov"; OV.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(OV); const b = OV.querySelector("button"); if (b) b.focus({preventScroll:true}); return OV; }
+function closeOv(){ if (OV) { OV.remove(); OV = null; } }
+function scene(id, cast, flat){
+  return `<div class="scene${flat ? " flat" : ""}${id === "home" ? " home" : ""}" id="sc"><div class="lay" style="inset:0">${SCENES[id]()}</div><div class="cast" id="cast">${castHTML(cast || [], null, id)}</div></div>`;
+}
+function castHTML(cast, spk, sc){
+  const base = BASE[sc || (P && P.sc)] || "9%";
+  const slots = ["left:5%", "left:25%", "right:5%"];
+  return cast.map((id, i) => {
+    const c = WHO[id];
+    const pos = c.pos || (id === "maru" ? "left:24%" : id === "ruho" ? "left:5%" : slots[Math.min(i, 2)]);
+    return sp(c.s, palOf(id), c.k, `bottom:${base};` + pos, (id === spk ? "spk " : "") + (id === "thief" ? "th" : ""));
+  }).join("");
+}
+const lastScene = n => { let id = "village"; EPS[n].steps.forEach(s => { if (s[0] === "sc") id = s[1]; }); return id; };
+
+/* ---------------- 처음 화면 ---------------- */
+function showTitle(){
+  P = null; T = null; closeOv();
+  top("마루와 말도둑", "", soundBtn());
+  const cur = S.cur && EPS[S.cur.ep];
+  const allDone = EPN.every(n => S.eps[n]);
+  view.innerHTML = scene("village", ["ruho","maru"]) + `
+  <div class="pad">
+    <div class="box logo"><h2>마루와 말도둑</h2><p>사라진 말을 찾아서 · 주문 ${TOTAL}개</p></div>
+    <div class="menu">
+      <button class="btn go" data-act="${cur ? "resume" : "map"}">${cur ? `이어서 하기 · 이야기 ${S.cur.ep}` : allDone ? "모험 지도 다시 보기" : S.eps[1] ? "모험 지도 열기" : "모험 떠나기"}</button>
+      <button class="btn" data-act="train"><span>주문 훈련장</span><span class="muted">${gotN() >= 5 ? `마루 츄르 ${S.churu}개` : "이야기 1 끝내면 열림"}</span></button>
+      <button class="btn" data-act="dex"><span>주문 도감</span><span class="muted">${gotN()} / ${TOTAL}</span></button>
+      <button class="btn" data-act="mis"><span>아빠 미션</span>${pendingMis() ? `<span class="badge">${pendingMis()}</span>` : `<span class="muted">도장 ${stampN()}개</span>`}</button>
+    </div>
+    ${STORE_OK ? "" : `<div class="box"><p style="margin:0">이 화면에서는 기록이 저장되지 않아요. 사파리 ‘개인정보 보호 브라우징’이 켜져 있으면 꺼 주세요.</p></div>`}
+    <div class="foot"><button class="tb" data-act="gate">아빠 메뉴</button></div>
+  </div>`;
+  const m = $("#cast .p:nth-child(2)"); if (m) m.classList.add("spk");
+}
+
+/* ---------------- 지도 ---------------- */
+function showMap(){
+  P = null; T = null; closeOv();
+  top("모험 지도", homeBtn, soundBtn());
+  const cur = S.cur && EPS[S.cur.ep] ? S.cur : null;
+  const label = {clear:"", open:"지금 출발!", wait:"내일 열려요", lock:"잠겨 있어요"};
+  const waiting = EPN.some(n => status(n) === "wait");
+  view.innerHTML = `<div class="pad">
+    <div class="stat"><b>주문 ${gotN()}/${TOTAL}</b><b>아빠 도장 ${stampN()}/${NEP}</b></div>
+    ${cur ? `<button class="btn go" data-act="resume">이어서 하기 · 이야기 ${cur.ep} ${esc(EPS[cur.ep].title)}</button>` : ""}
+    ${waiting ? `<div class="box"><p style="margin:0 0 10px">오늘 새 이야기는 여기까지! 마루가 낮잠 자는 동안 훈련장에서 주문을 연습하면 츄르를 모을 수 있어.</p><button class="btn soft" data-act="train">주문 훈련장 가기</button></div>` : ""}
+    <div class="path">${EPN.map(n => {
+      const st = status(n), e = EPS[n];
+      return `${n > 1 ? `<div class="link"></div>` : ""}<button class="btn node ${st === "clear" ? "" : st}" data-act="ep" data-v="${n}" ${st === "wait" || st === "lock" ? `aria-disabled="true"` : ""}>
+        <span class="ic" style="background:${e.icon[2]}">${ic(e.icon[0], icPal(n))}</span>
+        <span><small>이야기 ${n}</small><strong>${esc(e.title)}</strong></span>
+        <span class="st">${st === "clear" ? starRow(starsOf(n)) : esc(label[st])}</span></button>`;
+    }).join("")}</div>
+  </div>`;
+}
+
+/* ---------------- 도감 ---------------- */
+function showDex(){
+  P = null; T = null; closeOv();
+  top("주문 도감", homeBtn, "");
+  view.innerHTML = `<div class="pad"><div class="stat"><b>모은 주문 ${gotN()} / ${TOTAL}</b></div>
+  <div class="dex">${WORDS.map(w => { const s = S.words[w.id]; return s && s.got
+    ? `<button class="card${s.mine ? " mine" : ""}" data-act="word" data-v="${w.id}"><small>이야기 ${w.ep}</small>${esc(w.w)}</button>`
+    : `<div class="card no"><small>이야기 ${w.ep}</small>???</div>`; }).join("")}</div>
+  <p class="tapnote">주문을 누르면 뜻과 루호가 만든 문장을 볼 수 있어.</p></div>`;
+}
+function wordCard(id){
+  const w = WD[id], s = ws(id);
+  overlay(`<div class="get"><span class="lbl">이야기 ${w.ep}의 주문</span><div class="w">${esc(w.w)}</div><p class="def">${esc(w.def)}</p><p class="ex">${rich(w.ex)}</p>
+  <div class="hint" style="text-align:left">${ic("girl", PAL.girl)}<p>${s.mine ? `<b>루호의 문장</b><br>${esc(s.mine)}` : "아직 이 주문으로 만든 문장이 없어. 이야기를 끝낸 뒤에 마루한테 보여 줄 수 있어!"}</p></div>
+  <p style="margin:14px 0 0"><button class="btn soft" data-act="close">닫기</button></p></div>`);
+}
+
+/* ---------------- 아빠 미션 ---------------- */
+function showMis(){
+  P = null; T = null; closeOv();
+  top("아빠 미션", homeBtn, "");
+  const done = EPN.filter(n => S.eps[n]);
+  view.innerHTML = `<div class="pad"><div class="box"><h2>화면 밖에서 주문 써먹기</h2><p class="muted" style="margin:0">미션을 해내면 아빠가 도장 버튼을 꾹 눌러 줘요.</p></div>
+  <div class="mis">${done.length ? done.map(misCard).join("") : `<div class="box"><p style="margin:0">이야기 1을 끝내면 첫 번째 미션이 열려!</p></div>`}</div></div>`;
+}
+const stampHTML = n => `<span class="stamp">아빠 도장 · ${esc(S.stamps[n].slice(5).replace("-", "/"))}</span>`;
+function misCard(n){
+  return `<div class="box"><span class="tag">미션 ${n}</span><p style="margin:6px 0 12px">${esc(EPS[n].mission)}</p>${S.stamps[n] ? stampHTML(n) : `<button class="btn press" data-press="${n}"><span>아빠가 꾹 누르기</span></button>`}</div>`;
+}
+let pressT = null;
+function pressStart(btn){
+  const n = +btn.dataset.press, t0 = Date.now();
+  pressEnd();
+  pressT = setInterval(() => {
+    const p = Math.min(1, (Date.now() - t0) / 1200);
+    btn.style.setProperty("--p", p);
+    if (p >= 1) { pressEnd(); S.stamps[n] = today(); save(); sfx.stamp(); btn.outerHTML = stampHTML(n); }
+  }, 30);
+  pressT.btn = btn;
+}
+function pressEnd(){ if (pressT) { clearInterval(pressT); if (pressT.btn && pressT.btn.isConnected) pressT.btn.style.setProperty("--p", 0); pressT = null; } }
+
+/* ---------------- 아빠 메뉴 ---------------- */
+let GATE = null;
+function showGate(){
+  const a = 100 + Math.floor(Math.random() * 800), b = 12 + Math.floor(Math.random() * 80);
+  GATE = a * b;
+  top("아빠 메뉴", homeBtn, "");
+  view.innerHTML = `<div class="pad"><div class="box"><h2>어른 확인</h2><p style="margin:0 0 12px">아빠 메뉴를 열려면 계산 결과를 적어 주세요.</p>
+  <p style="font-size:24px;font-weight:700;margin:0 0 12px">${a} × ${b} = ?</p>
+  <form id="gf" class="row"><input class="inp" id="gi" inputmode="numeric" autocomplete="off" aria-label="답" style="flex:1"><button class="btn go" style="width:auto">확인</button></form>
+  <p class="muted" id="gm" style="margin:10px 0 0"></p></div></div>`;
+}
+function showParent(){
+  top("아빠 메뉴", homeBtn, "");
+  const code = (() => { try { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) { return ""; } })();
+  const got = WORDS.filter(w => S.words[w.id] && S.words[w.id].got);
+  const lim = [[1,"하루 1편"],[2,"하루 2편"],[0,"제한 없음"]];
+  view.innerHTML = `<div class="pad">
+  <div class="box"><h2>하루에 여는 새 이야기</h2><p class="muted" style="margin:0 0 12px">새 이야기는 하루에 정해진 편수만 열려요. 막힌 뒤에도 주문 훈련장은 계속 할 수 있어서, 더 하고 싶은 마음이 복습으로 이어져요. 오늘 끝낸 이야기: ${doneToday()}편</p>
+    <div class="seg">${lim.map(([v, t]) => `<button class="btn" data-act="limit" data-v="${v}" aria-pressed="${S.limit === v}">${t}</button>`).join("")}</div></div>
+  <div class="box"><h2>진행 맞춰 주기</h2><p class="muted" style="margin:0 0 12px">기록이 지워졌을 때 루호가 끝낸 이야기까지 다시 열어 줘요. 그 이야기의 주문도 도감에 다시 들어가요. 별과 도장은 처음부터 다시 모아요.</p>
+    <div class="row"><select class="inp" id="pg" style="flex:1" aria-label="끝낸 이야기">${EPN.map(n => `<option value="${n}"${n === Math.max(1, EPN.filter(k => S.eps[k]).length) ? " selected" : ""}>이야기 ${n}편까지 끝냄</option>`).join("")}</select><button class="tb" data-act="setprog">맞추기</button></div>
+    <p class="muted" id="pgm" style="margin:8px 0 0">지금 끝낸 이야기: ${EPN.filter(n => S.eps[n]).length}편</p></div>
+  <div class="box"><h2>루호의 기록</h2><p class="muted" style="margin:0 0 8px">주문 ${got.length}/${TOTAL} · 훈련장 최고 ${S.best}/10 · 츄르 ${S.churu}개</p>${got.length ? `<ul class="lst">${got.map(w => { const s = S.words[w.id];
+    return `<li><b>${esc(w.w)}</b> · 처음 문제 ${s.first === null ? `<span class="muted">기록 없음(복구)</span>` : s.first ? `<span class="ok">바로 맞힘</span>` : `<span class="ng">힌트 보고 맞힘</span>`} · 복습 ${s.ok}번 맞힘 / ${s.ng}번 틀림${s.mine ? `<br><span class="muted">루호의 문장:</span> ${esc(s.mine)}` : ""}</li>`; }).join("")}</ul>` : `<p class="muted" style="margin:0">아직 기록이 없어요.</p>`}</div>
+  <div class="box"><h2>진행 기록 백업</h2><p class="muted" style="margin:0 0 8px">폰을 바꾸거나 기록이 지워질 때를 대비해 이 코드를 메모해 두면 그대로 되살릴 수 있어요.</p>
+    <textarea class="inp" id="bk" readonly>${esc(code)}</textarea>
+    <div class="row" style="margin:8px 0 14px"><button class="tb" data-act="copy">코드 복사</button><span class="muted" id="cm"></span></div>
+    <textarea class="inp" id="rs" placeholder="저장해 둔 코드를 붙여 넣기"></textarea>
+    <div class="row" style="margin-top:8px"><button class="tb" data-act="restore">불러오기</button><span class="muted" id="rm"></span></div></div>
+  <div class="box"><h2>처음부터 다시</h2><p class="muted" style="margin:0 0 12px">주문, 별, 도장, 문장, 츄르가 모두 지워져요.</p><div id="rz"><button class="btn soft" data-act="reset">기록 지우기</button></div></div>
+  </div>`;
+}
+
+/* ---------------- 이야기 진행 ---------------- */
+let P = null, TW = null, TW_after = null;
+function play(n, from){
+  closeOv(); T = null;
+  const steps = EPS[n].steps;
+  let sc = "village", cast = [];
+  for (let k = 0; k < (from || 0); k++) { const s = steps[k]; if (s[0] === "sc") { sc = s[1]; cast = s[2]; } else if (s[0] === "c") cast = s[1]; }
+  P = {ep:n, i:from || 0, miss:0, cast, sc};
+  top(`이야기 ${n} · ${EPS[n].title}`, `<button class="tb" data-act="map">지도</button>`, soundBtn());
+  view.innerHTML = scene(sc, cast) + `<div class="panel" id="pn"></div>`;
+  step();
+}
+function setScene(id, cast){
+  P.sc = id; P.cast = cast;
+  const el = $("#sc"); if (!el) return;
+  el.classList.toggle("home", id === "home");
+  el.querySelector(".lay").innerHTML = SCENES[id]();
+  $("#cast").innerHTML = castHTML(cast, null, id);
+}
+function setCast(cast, spk){ P.cast = cast; const c = $("#cast"); if (c) c.innerHTML = castHTML(cast, spk); }
+function flat(on){ const el = $("#sc"); if (el) el.classList.toggle("flat", !!on); }
+function next(){ if (!P) return; P.i++; step(); }
+function step(){
+  if (!P) return;
+  const st = EPS[P.ep].steps[P.i];
+  if (!st) return finish();
+  S.cur = {ep:P.ep, i:P.i}; save();
+  const k = st[0];
+  if (k === "sc") { setScene(st[1], st[2]); return next(); }
+  if (k === "c") { setCast(st[1]); return next(); }
+  if (k === "n") return say(null, st[1]);
+  if (k === "q") return quiz(st[1], false, next);
+  if (k === "rv" || k === "boss") return review(st[1], k === "boss");
+  return say(k, st[1]);
+}
+function say(who, text){
+  flat(false);
+  setCast(P.cast, who);
+  const name = who ? WHO[who].name : "";
+  $("#pn").innerHTML = `<div class="box dlg${who ? "" : " nar"}" id="dlg" role="button" tabindex="0" aria-label="다음">${who ? `<span class="tag">${esc(name)}</span>` : ""}<p class="txt" id="tx" aria-live="polite"></p><i class="nx"></i></div><p class="tapnote">화면을 누르면 다음으로 넘어가요</p>`;
+  typeOut($("#tx"), text, $("#dlg"));
+}
+function typeOut(el, text, box){
+  if (TW && TW.t) clearInterval(TW.t);
+  const segs = []; text.split(/(\[\[.+?\]\])/).forEach(p => { if (!p) return; const m = p.match(/^\[\[(.+)\]\]$/); segs.push(m ? {s:m[1], m:1} : {s:p, m:0}); });
+  const total = segs.reduce((a, s) => a + [...s.s].length, 0);
+  const draw = n => { let left = n, h = ""; for (const s of segs) { const ch = [...s.s], part = ch.slice(0, Math.max(0, left)).join(""); left -= ch.length; if (part) h += s.m ? `<mark>${esc(part)}</mark>` : esc(part); } el.innerHTML = h; };
+  TW = {n:0, total, done:false};
+  const end = () => { clearInterval(TW.t); draw(total); TW.done = true; box.classList.add("done"); };
+  TW.finish = end;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return end();
+  TW.t = setInterval(() => { TW.n++; draw(TW.n); if (TW.n % 3 === 0) sfx.blip(); if (TW.n >= total) end(); }, 32);
+}
+function advance(){
+  if (!TW) return;
+  if (!TW.done) { TW.finish(); return; }
+  if (TW_after) { const f = TW_after; TW_after = null; TW = null; sfx.tap(); f(); return; }
+  TW = null; sfx.tap(); next();
+}
+
+/* 문제 하나 */
+function quiz(q, isReview, done){
+  flat(true);
+  setCast(P.cast, q.who);
+  const who = WHO[q.who] || WHO.maru;
+  const opts = shuffle(q.o.map((o, i) => ({t:o[0], hint:o[1], ok:i === 0})));
+  let wrong = false;
+  const ctx = q.ctx ? `<p class="ctx">${rich(q.ctx).replace("[ ? ]", `<span class="blank" id="bl">?</span>`)}</p>` : "";
+  $("#pn").innerHTML = `<div class="box"><span class="tag">${esc(who.name)}</span>${ctx}<p class="ask">${esc(q.ask)}</p></div>
+    <div class="opts" role="group" aria-label="보기">${opts.map((o, i) => `<button class="btn opt" data-i="${i}">${esc(o.t)}</button>`).join("")}</div>
+    <div id="fb" aria-live="polite"></div>`;
+  $("#pn").querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    const o = opts[+b.dataset.i];
+    if (b.disabled) return;
+    if (!o.ok) {
+      sfx.no(); b.classList.add("no"); b.disabled = true;
+      if (!wrong) { wrong = true; P.miss++; }
+      if (isReview) ws(q.w).ng++;
+      $("#fb").innerHTML = `<div class="hint">${ic("cat", PAL.maru)}<p>${esc(o.hint || "다시 한번 생각해 봐!")}</p></div>`;
+      return;
+    }
+    sfx.ok(); b.classList.add("yes");
+    $("#pn").querySelectorAll(".opt").forEach(x => x.disabled = true);
+    const bl = $("#bl"); if (bl) { bl.textContent = o.t; bl.classList.add("fill"); }
+    const s = ws(q.w);
+    if (isReview) { if (!wrong) s.ok++; }
+    else if (s.first === null) s.first = !wrong;
+    save();
+    $("#fb").innerHTML = `<p class="yay">${wrong ? "딩동! 스스로 찾아냈어!" : "딩동! 정답이야!"}</p><button class="btn go" id="qn" style="margin-top:10px">${!isReview && !s.got ? "주문 받기" : "계속하기"}</button>`;
+    $("#qn").addEventListener("click", () => {
+      if (!isReview && !s.got) { s.got = true; save(); getCard(q.w, done); }
+      else { sfx.tap(); done(); }
+    });
+    $("#qn").focus({preventScroll:true});
+  }));
+}
+function getCard(id, done){
+  const w = WD[id];
+  sfx.get();
+  overlay(`<div class="get"><span class="lbl">새 주문을 찾았다!</span><div class="w">${esc(w.w)}</div><p class="def">${esc(w.def)}</p><p class="ex">${rich(w.ex)}</p>
+    <div class="stars3"><span class="spr" style="width:34px">${svg("star", PAL.star)}</span></div><p class="muted" style="margin:6px 0 14px">주문 도감 ${gotN()} / ${TOTAL}</p>
+    <button class="btn go" id="gc">도감에 넣기</button></div>`);
+  $("#gc").addEventListener("click", () => { sfx.tap(); closeOv(); done(); });
+}
+
+/* 복습: 헷갈린 주문부터 */
+function weight(w){ const s = S.words[w.id]; return 1 + (s.first === false ? 2 : 0) + s.ng * 2 - Math.min(s.ok, 4) * .5 + Math.random() * 2; }
+function pickReview(n, maxEp){
+  const pool = WORDS.filter(w => w.ep <= maxEp && S.words[w.id] && S.words[w.id].got);
+  return pool.sort((a, b) => weight(b) - weight(a)).slice(0, n);
+}
+function reviewQ(w, k){
+  const got = WORDS.filter(x => x.id !== w.id && S.words[x.id] && S.words[x.id].got);
+  const two = shuffle(got.length >= 2 ? got : WORDS.filter(x => x.id !== w.id)).slice(0, 2);
+  if (k % 2 === 0) return {w:w.id, who:"maru", ctx:`뜻: ${w.def}`, ask:"이 뜻에 딱 맞는 주문은?",
+    o:[[w.w], ...two.map(x => [x.w, `‘${x.w}’의 뜻은 “${x.def}”야. 다시 골라 봐!`])]};
+  return {w:w.id, who:"maru", ctx:w.ex, ask:`‘${w.w}’의 뜻은 뭘까?`,
+    o:[[w.def], ...two.map(x => [x.def, `그건 ‘${x.w}’의 뜻이야! ‘${w.w}’ 주문이 나온 장면을 떠올려 봐.`])]};
+}
+const DOORS = ["첫 번째 문이다! 이 주문을 아느냐?", "흥, 제법이군. 두 번째 문!", "세 번째 문이다. 이번엔 어림없지!", "네 번째 문… 이건 못 열걸!", "마지막 문이다…!"];
+function review(n, boss){
+  const list = pickReview(n, P.ep - 1);
+  let k = 0;
+  const go = () => {
+    if (k >= list.length) return next();
+    const q = reviewQ(list[k], k + P.ep);
+    if (boss) q.who = "thief";
+    const run = () => quiz(q, true, () => { k++; if (boss) { say(null, "철컥! 문이 하나 열렸다."); TW_after = go; } else go(); });
+    if (boss) { say("thief", DOORS[k] || DOORS[4]); TW_after = run; } else run();
+  };
+  go();
+}
+
+/* 이야기 끝 */
+function finish(){
+  const n = P.ep, miss = P.miss, first = !S.eps[n];
+  const e = S.eps[n] || (S.eps[n] = {date:today(), s2:false, wrote:false});
+  if (miss <= 1) e.s2 = true;
+  S.cur = null; save();
+  P = null;
+  showClear(n, first, miss);
+}
+function showClear(n, first, miss){
+  closeOv();
+  top(`이야기 ${n} 클리어`, `<button class="tb" data-act="map">지도</button>`, "");
+  const ids = WORDS.filter(w => w.ep === n).map(w => w.id);
+  const nxt = n < NEP ? status(n + 1) : null;
+  view.innerHTML = scene(lastScene(n), ["ruho","maru"]) + `<div class="pad">
+  <div class="box get"><span class="lbl">이야기 ${n} 클리어!</span><div class="w" style="font-size:28px">${esc(EPS[n].title)}</div>
+    <div id="b3">${starRow(starsOf(n), "big3")}</div>
+    <p class="muted" style="margin:0">별 하나: 끝까지 해내기 · 별 둘: 실수 1번 이하 · 별 셋: 마루에게 문장 보여주기</p>
+    ${first && miss > 1 ? `<p class="muted" style="margin:6px 0 0">이번엔 ${miss}번 헷갈렸어. 다시 하면 별 둘에 도전할 수 있어!</p>` : ""}</div>
+  <div class="box"><span class="tag">오늘의 주문</span><ul class="lst" style="margin-top:6px">${ids.map(id => `<li><b>${esc(WD[id].w)}</b> · ${esc(WD[id].def)}</li>`).join("")}</ul></div>
+  <div class="box"><span class="tag">마루에게 주문 보여주기</span>${writeBox(n, ids)}</div>
+  ${misCard(n)}
+  ${n === NEP ? `<div class="box"><h2>첫 번째 모험 끝!</h2><p style="margin:0">주문 ${TOTAL}개로 말도둑을 이기고 친구가 됐어. 탑 지하실에서 주운 지도는… 다음 모험에서!</p></div>` : ""}
+  <button class="btn go" data-act="map">지도로 가기</button>
+  ${nxt === "open" ? `<button class="btn soft" data-act="ep" data-v="${n + 1}">바로 다음 이야기</button>` : nxt === "wait" ? `<p class="tapnote" style="margin:0">오늘 새 이야기는 여기까지! 다음 이야기는 내일 열려.</p><button class="btn soft" data-act="train">주문 훈련장에서 츄르 모으기</button>` : ""}
+  </div>`;
+}
+function writeBox(n, ids){
+  const e = S.eps[n];
+  const done = ids.filter(id => ws(id).mine);
+  return `<p style="margin:6px 0 10px">${e.wrote ? "마루가 루호 문장을 외웠대! 다른 주문으로 또 써 봐도 돼." : "오늘 주문 하나를 골라 문장을 만들어 봐. 마루가 배우고 싶대!"}</p>
+  <div class="chips" id="wc">${ids.map((id, i) => `<button class="chip" data-wid="${id}" aria-pressed="${i === 0}">${esc(WD[id].w)}</button>`).join("")}</div>
+  <form id="wf" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"><input class="inp" id="wi" maxlength="80" autocomplete="off" placeholder="고른 주문을 넣어서 한 문장 써 보기" aria-label="내 문장"><button class="btn go">마루에게 보여주기</button></form>
+  <div id="wm" aria-live="polite" style="margin-top:10px">${done.length ? `<p class="muted" style="margin:0">만든 문장 ${done.length}개 · 도감에서 볼 수 있어</p>` : ""}</div>`;
+}
+function submitSentence(){
+  const sel = $("#wc .chip[aria-pressed=true]"); if (!sel) return;
+  const id = sel.dataset.wid, w = WD[id], v = $("#wi").value.trim(), flatv = v.replace(/\s/g, "");
+  const msg = t => { $("#wm").innerHTML = `<div class="hint">${ic("cat", PAL.maru)}<p>${t}</p></div>`; };
+  if (!flatv.includes(w.stem)) { sfx.no(); return msg(`‘${esc(w.stem)}’ 글자가 들어가야 주문이 돼! 다시 써 볼까?`); }
+  if (flatv.length < w.stem.length + 5) { sfx.no(); return msg("조금만 더 길게 써 줘. 누가, 언제, 어디서를 넣어 보면 좋아!"); }
+  ws(id).mine = v;
+  const e = S.eps[w.ep], before = starsOf(w.ep);
+  if (e) e.wrote = true;
+  save(); sfx.get();
+  const cheers = ["우와, 완벽한 주문이야! 나도 꼭 써먹어 볼게.", "마루가 그 문장 외웠대! 도감에도 넣어 뒀어.", "멋지다! 이제 이 주문은 루호 거야."];
+  msg(`${esc(cheers[Math.floor(Math.random() * cheers.length)])}<br><span class="muted">“${esc(v)}”</span>`);
+  $("#wi").value = "";
+  if (e && starsOf(w.ep) > before) $("#b3").innerHTML = starRow(starsOf(w.ep), "big3");
+}
+
+/* ---------------- 주문 훈련장 ---------------- */
+let T = null;
+function showTrain(){
+  P = null; T = null; closeOv();
+  top("주문 훈련장", homeBtn, soundBtn());
+  const ok = gotN() >= 5;
+  view.innerHTML = scene("village", ["ruho","maru"], true) + `<div class="pad">
+    <div class="box"><span class="tag">마루랑 주문 대결</span>
+    ${ok ? `<p style="margin:6px 0 12px">모은 주문으로 10문제 대결! 맞힐 때마다 마루가 츄르를 하나씩 받아. 헷갈렸던 주문일수록 자주 나와.</p>
+      <div class="stat dark"><b>최고 기록 ${S.best} / 10</b><b>모은 츄르 ${S.churu}개</b></div>`
+    : `<p style="margin:6px 0 0">이야기 1을 끝내면 열려! 모은 주문으로 대결하는 곳이야.</p>`}</div>
+    ${ok ? `<button class="btn go" data-act="tgo">대결 시작</button>` : `<button class="btn soft" data-act="map">모험 지도로</button>`}
+  </div>`;
+}
+function startTrain(){
+  const pool = WORDS.filter(w => S.words[w.id] && S.words[w.id].got);
+  const picks = [];
+  for (let i = 0; i < 10; i++) {
+    const recent = picks.slice(-3);
+    const c = pool.filter(w => !recent.includes(w)).sort((a, b) => weight(b) - weight(a));
+    picks.push(c[0] || pool[i % pool.length]);
+  }
+  T = {qs:picks.map((w, i) => reviewQ(w, i + Math.floor(Math.random() * 2))), k:0, score:0};
+  top("주문 훈련장", `<button class="tb" data-act="train">그만</button>`, soundBtn());
+  view.innerHTML = scene("village", ["ruho","maru"], true) + `<div class="panel" id="tp"></div>`;
+  trainQ();
+}
+function trainQ(){
+  const q = T.qs[T.k];
+  const opts = shuffle(q.o.map((o, i) => ({t:o[0], ok:i === 0})));
+  $("#tp").innerHTML = `<div class="prog"><span>${T.k + 1} / ${T.qs.length}</span><span>이번 판 츄르 ${T.score}</span></div>
+    <div class="box"><span class="tag">마루</span><p class="ctx">${rich(q.ctx)}</p><p class="ask">${esc(q.ask)}</p></div>
+    <div class="opts">${opts.map((o, i) => `<button class="btn opt" data-i="${i}">${esc(o.t)}</button>`).join("")}</div><div id="fb" aria-live="polite"></div>`;
+  const btns = [...$("#tp").querySelectorAll(".opt")];
+  btns.forEach(b => b.addEventListener("click", () => {
+    if (b.disabled) return;
+    btns.forEach(x => x.disabled = true);
+    const o = opts[+b.dataset.i], s = ws(q.w);
+    if (o.ok) {
+      b.classList.add("yes"); sfx.ok(); T.score++; S.churu++; s.ok++; save();
+      $("#fb").innerHTML = `<p class="yay">딩동! 츄르 하나 획득!</p>`;
+      setTimeout(nextTrain, 750);
+    } else {
+      b.classList.add("no"); sfx.no(); s.ng++; save();
+      btns[opts.findIndex(x => x.ok)].classList.add("yes");
+      $("#fb").innerHTML = `<div class="hint">${ic("cat", PAL.maru)}<p>정답은 초록색이야. 이 주문은 다음 판에 또 나올 거야!</p></div><button class="btn go" id="tn" style="margin-top:10px">다음</button>`;
+      $("#tn").addEventListener("click", () => { sfx.tap(); nextTrain(); });
+    }
+  }));
+}
+function nextTrain(){
+  if (!T) return;
+  T.k++;
+  if (T.k < T.qs.length) return trainQ();
+  const sc = T.score, newBest = sc > S.best;
+  if (newBest) S.best = sc;
+  save();
+  const line = sc === 10 ? "완벽해! 마루가 츄르 먹고 골골송 부르는 중이야." : sc >= 8 ? "대단해! 거의 다 맞혔어." : sc >= 5 ? "좋아! 헷갈린 주문은 다음 판에 또 나올 거야." : "괜찮아. 틀린 주문일수록 다시 보면 오래 기억나.";
+  top("주문 훈련장", homeBtn, soundBtn());
+  $("#tp").innerHTML = `<div class="box get"><span class="lbl">${newBest ? "새 최고 기록!" : "대결 끝"}</span><div class="score">${sc} / 10</div>
+    <div class="hint" style="text-align:left">${ic("cat", PAL.maru)}<p>${esc(line)}<br><span class="muted">이번 판 츄르 ${sc}개 · 모은 츄르 ${S.churu}개</span></p></div></div>
+    <button class="btn go" data-act="tgo">한 판 더</button><button class="btn soft" data-act="title">처음으로</button>`;
+  T = null;
+  if (sc >= 8) sfx.get();
+}
+
+/* ---------------- 이벤트 ---------------- */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-act],[data-wid],.dlg,.scene");
+  if (!t) return;
+  audio();
+  if (t.dataset.wid) { $("#wc").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === t)); return; }
+  if ((t.classList.contains("dlg") || t.id === "sc") && P) return advance();
+  const a = t.dataset.act, v = t.dataset.v;
+  if (!a) return;
+  if (a === "sound") { S.sound = !S.sound; save(); t.textContent = S.sound ? "소리 켬" : "소리 끔"; if (S.sound) sfx.tap(); return; }
+  sfx.tap();
+  if (a === "title") showTitle();
+  else if (a === "map") showMap();
+  else if (a === "resume") play(S.cur.ep, S.cur.i);
+  else if (a === "ep") { const st = status(+v); if (st === "open" || st === "clear") play(+v, 0); else if (st === "wait") { const m = t.querySelector(".st"); if (m) m.textContent = "마루 낮잠 중… 내일 와 줘!"; } }
+  else if (a === "train") showTrain();
+  else if (a === "tgo") startTrain();
+  else if (a === "dex") showDex();
+  else if (a === "word") wordCard(v);
+  else if (a === "close") closeOv();
+  else if (a === "mis") showMis();
+  else if (a === "gate") showGate();
+  else if (a === "limit") { S.limit = +v; save(); showParent(); }
+  else if (a === "setprog") {
+    const n = +$("#pg").value;
+    for (let k = 1; k <= n; k++) if (!S.eps[k]) S.eps[k] = {date:yesterday(), s2:false, wrote:false};
+    WORDS.forEach(w => { if (w.ep <= n) ws(w.id).got = true; });
+    S.cur = null; save(); showParent();
+    $("#pgm").textContent = `이야기 ${n}편까지 열어 뒀어요. 오늘은 이야기 ${Math.min(n + 1, NEP)}편부터 할 수 있어요.`;
+  }
+  else if (a === "copy") { const c = $("#bk").value; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => $("#cm").textContent = "복사했어요", () => { $("#bk").select(); $("#cm").textContent = "길게 눌러 직접 복사해 주세요"; }); }
+  else if (a === "restore") { try { const d = JSON.parse(decodeURIComponent(escape(atob($("#rs").value.trim())))); if (!d || d.v !== 2) throw 0; S = Object.assign(fresh(), d); save(); $("#rm").textContent = "불러왔어요!"; setTimeout(showParent, 600); } catch (e) { $("#rm").textContent = "코드가 맞지 않아요"; } }
+  else if (a === "reset") $("#rz").innerHTML = `<p style="margin:0 0 10px"><b>정말 전부 지울까요?</b></p><div class="row"><button class="tb" data-act="reset2" style="background:var(--pink)">지우기</button><button class="tb" data-act="gate2">취소</button></div>`;
+  else if (a === "reset2") { S = fresh(); save(); showTitle(); }
+  else if (a === "gate2") showParent();
+});
+document.addEventListener("keydown", ev => {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("dlg")) { ev.preventDefault(); ev.target.click(); }
+});
+document.addEventListener("submit", ev => {
+  ev.preventDefault();
+  if (ev.target.id === "gf") { if (+$("#gi").value.trim() === GATE) showParent(); else { $("#gm").textContent = "다시 계산해 주세요."; $("#gi").value = ""; } }
+  if (ev.target.id === "wf") submitSentence();
+});
+document.addEventListener("pointerdown", ev => { const b = ev.target.closest("[data-press]"); if (b) { ev.preventDefault(); audio(); pressStart(b); } });
+["pointerup","pointercancel","pointerleave"].forEach(t => document.addEventListener(t, ev => { if (pressT && (t !== "pointerleave" || ev.target === pressT.btn)) pressEnd(); }, true));
+document.addEventListener("contextmenu", ev => { if (ev.target.closest("[data-press]")) ev.preventDefault(); });
+
+showTitle();
+}
+</script>
+</body>
+</html>
